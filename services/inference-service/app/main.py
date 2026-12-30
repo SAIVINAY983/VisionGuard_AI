@@ -44,6 +44,9 @@ from app.schemas import (
 )
 from app.violation_detector import ViolationDetector
 from app.stream_manager import CameraStreamConfig, CameraStreamManager
+from app.zone_detector import RestrictedZoneConfig, RestrictedZoneDetector
+from app.rule_engine import SafetyRuleConfig, SafetyRuleEngine
+from app.telemetry import TelemetryCollector
 
 logging.basicConfig(
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
@@ -61,6 +64,9 @@ class _AppState:
     kafka_producer: Optional[VisionGuardKafkaProducer] = None
     job_manager: Optional[VideoJobManager] = None
     stream_manager: Optional[CameraStreamManager] = None
+    zone_detector: Optional[RestrictedZoneDetector] = None
+    rule_engine: Optional[SafetyRuleEngine] = None
+    telemetry: Optional[TelemetryCollector] = None
     active_ws_connections: int = 0
     metrics: InferenceMetricsTracker = InferenceMetricsTracker()
     ready: bool = False
@@ -109,11 +115,16 @@ async def lifespan(_app: FastAPI):
         metrics=state.metrics,
     )
     await state.job_manager.start()
+    state.zone_detector = RestrictedZoneDetector(settings.evidence_dir)
+    state.rule_engine = SafetyRuleEngine()
+    state.telemetry = TelemetryCollector()
     state.stream_manager = CameraStreamManager(
         engine=state.engine,
         violation_detector=state.violation_detector,
         kafka_producer=state.kafka_producer,
         settings=settings,
+        zone_detector=state.zone_detector,
+        rule_engine=state.rule_engine,
     )
     state.ready = True
 
@@ -472,6 +483,80 @@ async def delete_stream(camera_id: str) -> dict[str, str]:
     assert state.stream_manager is not None
     await state.stream_manager.remove_stream(camera_id)
     return {"deleted": camera_id}
+
+
+class ZoneSyncItem(BaseModel):
+    zone_id: str
+    name: str
+    polygon: list[tuple[float, float]]
+    enabled: bool = True
+    cooldown_seconds: float = 30.0
+
+
+@app.put("/zones/{camera_id}")
+def sync_camera_zones(camera_id: str, zones: list[ZoneSyncItem]) -> dict[str, object]:
+    _require_ready()
+    assert state.zone_detector is not None
+    state.zone_detector.set_zones(
+        camera_id,
+        [
+            RestrictedZoneConfig(
+                zone_id=z.zone_id,
+                camera_id=camera_id,
+                name=z.name,
+                polygon=z.polygon,
+                enabled=z.enabled,
+                cooldown_seconds=z.cooldown_seconds,
+            )
+            for z in zones
+        ],
+    )
+    return {"camera_id": camera_id, "zones_active": len([z for z in zones if z.enabled])}
+
+
+class RuleSyncRequest(BaseModel):
+    rule_id: str = "default"
+    helmet_required: bool = True
+    vest_required: bool = True
+    restricted_zone_enabled: bool = True
+    max_occupancy: Optional[int] = None
+    persistent_duration_sec: float = 0.5
+    confidence_threshold: float = 0.35
+    cooldown_seconds: float = 30.0
+    severity: str = "HIGH"
+
+
+@app.put("/rules/{camera_id}")
+def sync_camera_rule(camera_id: str, rule: RuleSyncRequest) -> dict[str, object]:
+    _require_ready()
+    assert state.rule_engine is not None
+    state.rule_engine.set_rule(
+        camera_id,
+        SafetyRuleConfig(
+            rule_id=rule.rule_id,
+            camera_id=camera_id,
+            helmet_required=rule.helmet_required,
+            vest_required=rule.vest_required,
+            restricted_zone_enabled=rule.restricted_zone_enabled,
+            max_occupancy=rule.max_occupancy,
+            persistent_duration_sec=rule.persistent_duration_sec,
+            confidence_threshold=rule.confidence_threshold,
+            cooldown_seconds=rule.cooldown_seconds,
+            severity=rule.severity,
+        ),
+    )
+    return {"camera_id": camera_id, "rule_id": rule.rule_id}
+
+
+@app.get("/telemetry")
+def get_telemetry() -> dict[str, object]:
+    _require_ready()
+    assert state.telemetry is not None and state.stream_manager is not None
+    return state.telemetry.snapshot(
+        stream_stats=state.stream_manager.get_all_stats(),
+        kafka_published=state.kafka_producer.published_count if state.kafka_producer else 0,
+        kafka_failed=state.kafka_producer.failed_count if state.kafka_producer else 0,
+    )
 
 
 @app.websocket("/ws/stream/{camera_id}")

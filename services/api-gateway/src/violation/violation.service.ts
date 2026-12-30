@@ -14,6 +14,9 @@ export interface ViolationEventPayload {
   confidence: number;
   bbox: { x1: number; y1: number; x2: number; y2: number };
   frame_index: number;
+  track_id?: number | null;
+  zone_id?: string | null;
+  severity?: string;
   evidence_image_path?: string | null;
 }
 
@@ -47,8 +50,8 @@ export class ViolationService {
       const insertRes = await client.query(
         `INSERT INTO safety_violations (
            event_id, source_id, job_id, violation_class, confidence,
-           bbox, frame_index, evidence_image_path, status, detected_at
-         ) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, 'OPEN', $9)
+           bbox, frame_index, track_id, zone_id, severity, evidence_image_path, status, detected_at
+         ) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10, $11, 'OPEN', $12)
          ON CONFLICT (event_id) DO NOTHING
          RETURNING *`,
         [
@@ -59,6 +62,9 @@ export class ViolationService {
           evt.confidence,
           JSON.stringify(evt.bbox),
           evt.frame_index ?? 0,
+          evt.track_id ?? null,
+          evt.zone_id ?? null,
+          evt.severity || 'HIGH',
           evt.evidence_image_path || null,
           evt.timestamp,
         ],

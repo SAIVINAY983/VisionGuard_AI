@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 
@@ -28,10 +28,15 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async runMigrations(): Promise<void> {
-    const migrationPath = join(process.cwd(), 'migrations', '001_init.sql');
-    const sql = readFileSync(migrationPath, 'utf-8');
-    await this.pool.query(sql);
-    this.logger.log('PostgreSQL migrations applied successfully');
+    const migrationsDir = join(process.cwd(), 'migrations');
+    const files = readdirSync(migrationsDir)
+      .filter((f) => f.endsWith('.sql'))
+      .sort();
+    for (const file of files) {
+      const sql = readFileSync(join(migrationsDir, file), 'utf-8');
+      await this.pool.query(sql);
+    }
+    this.logger.log(`PostgreSQL migrations applied (${files.join(', ')})`);
   }
 
   async query<T extends QueryResultRow = any>(

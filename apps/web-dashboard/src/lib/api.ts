@@ -139,3 +139,71 @@ export async function fetchJobStatus(jobId: string): Promise<JobStatusResponse> 
   const { data } = await inferenceApi.get<JobStatusResponse>(`/jobs/${jobId}`);
   return data;
 }
+
+// --- Phase 5A: Cameras, Zones, Rules, Telemetry ---
+
+export async function fetchCameras() {
+  const { data } = await gatewayApi.get('/cameras');
+  return data;
+}
+
+export async function createCamera(payload: {
+  camera_id: string;
+  name: string;
+  industrial_zone: string;
+  source_type: string;
+  source_uri?: string;
+  target_fps: number;
+}) {
+  const { data } = await gatewayApi.post('/cameras', payload);
+  return data;
+}
+
+export async function controlCamera(cameraId: string, action: 'start' | 'stop' | 'restart') {
+  const { data } = await gatewayApi.post(`/cameras/${encodeURIComponent(cameraId)}/${action}`);
+  return data;
+}
+
+export async function deleteCamera(cameraId: string) {
+  const { data } = await gatewayApi.delete(`/cameras/${encodeURIComponent(cameraId)}`);
+  return data;
+}
+
+export async function fetchZones(cameraId?: string) {
+  const { data } = await gatewayApi.get('/zones', {
+    params: cameraId ? { camera_id: cameraId } : undefined,
+  });
+  return data;
+}
+
+export async function upsertZone(payload: {
+  zone_id: string;
+  camera_id: string;
+  name: string;
+  polygon: [number, number][];
+  enabled: boolean;
+  cooldown_seconds: number;
+}) {
+  const { data } = await gatewayApi.post('/zones', payload);
+  return data;
+}
+
+export async function deleteZone(zoneId: string) {
+  const { data } = await gatewayApi.delete(`/zones/${encodeURIComponent(zoneId)}`);
+  return data;
+}
+
+export async function fetchRules() {
+  const { data } = await gatewayApi.get('/rules');
+  return data;
+}
+
+export async function upsertRule(cameraId: string, payload: Record<string, any>) {
+  const { data } = await gatewayApi.put(`/rules/${encodeURIComponent(cameraId)}`, payload);
+  return data;
+}
+
+export async function fetchTelemetry() {
+  const { data } = await gatewayApi.get('/telemetry');
+  return data;
+}

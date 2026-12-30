@@ -29,6 +29,8 @@ from app.schemas import (
 )
 from app.violation_detector import ViolationDetector
 from app.tracker import ByteTracker, associate_ppe_to_tracks
+from app.zone_detector import RestrictedZoneDetector
+from app.rule_engine import SafetyRuleEngine
 
 logger = logging.getLogger("visionguard.streams")
 
@@ -146,12 +148,16 @@ class CameraStreamManager:
         kafka_producer: VisionGuardKafkaProducer,
         settings: Settings,
         capture_factory: Optional[Callable[[Any], Any]] = None,
+        zone_detector: Optional[RestrictedZoneDetector] = None,
+        rule_engine: Optional[SafetyRuleEngine] = None,
     ) -> None:
         self.engine = engine
         self.violation_detector = violation_detector
         self.kafka_producer = kafka_producer
         self.settings = settings
         self._capture_factory = capture_factory or cv2.VideoCapture
+        self.zone_detector = zone_detector or RestrictedZoneDetector(settings.evidence_dir)
+        self.rule_engine = rule_engine or SafetyRuleEngine()
         self._streams: dict[str, CameraStreamState] = {}
         self._executor = ThreadPoolExecutor(
             max_workers=max(1, settings.worker_threads), thread_name_prefix="vg-stream"
@@ -372,6 +378,61 @@ class CameraStreamManager:
             )
             viol_payloads.append(v_evt.model_dump())
 
+        # Restricted zone evaluation
+        rule_cfg = self.rule_engine.get_rule(st.config.camera_id)
+        zone_events_out = []
+        if rule_cfg.restricted_zone_enabled:
+            z_events = self.zone_detector.evaluate(
+                camera_id=st.config.camera_id,
+                tracks=active_tracks,
+                image_shape=res.image_shape,
+                frame_bgr=bgr,
+            )
+            for ze in z_events:
+                if ze.event_type in {"zone.entered", "zone.occupied"}:
+                    zv_evt = ViolationEventV1(
+                        event_id=ze.event_id,
+                        timestamp=ze.timestamp,
+                        source_id=ze.camera_id,
+                        violation_class="restricted_zone",
+                        confidence=1.0,
+                        bbox=BoundingBox(x1=0.0, y1=0.0, x2=0.0, y2=0.0),
+                        frame_index=frame_seq,
+                        track_id=ze.track_id,
+                        zone_id=ze.zone_id,
+                        severity=rule_cfg.severity,  # type: ignore[arg-type]
+                        evidence_image_path=ze.evidence_image_path,
+                    )
+                    self.kafka_producer.publish(
+                        self.settings.kafka_topic_violations, ze.camera_id, zv_evt
+                    )
+                    viol_payloads.append(zv_evt.model_dump())
+                else:
+                    self.kafka_producer.publish(
+                        self.settings.kafka_topic_system_events,
+                        ze.camera_id,
+                        SystemEventV1(
+                            event_type="zone.exited",
+                            service=self.settings.service_name,
+                            status="INFO",
+                            details={
+                                "camera_id": ze.camera_id,
+                                "zone_id": ze.zone_id,
+                                "track_id": ze.track_id,
+                                "duration_sec": ze.duration_sec,
+                            },
+                        ),
+                    )
+                zone_events_out.append(
+                    {
+                        "event_id": ze.event_id,
+                        "event_type": ze.event_type,
+                        "zone_id": ze.zone_id,
+                        "track_id": ze.track_id,
+                        "duration_sec": ze.duration_sec,
+                    }
+                )
+
         return {
             "camera_id": st.config.camera_id,
             "frame_seq": frame_seq,
@@ -381,6 +442,7 @@ class CameraStreamManager:
             "total_ms": round(res.total_ms, 2),
             "detections": [d.model_dump() for d in det_dtos],
             "violations": viol_payloads,
+            "zone_events": zone_events_out,
             "stats": st.to_stats(),
         }
 
