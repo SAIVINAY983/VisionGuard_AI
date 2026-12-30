@@ -63,8 +63,13 @@ visionguard-ai/
    - Docker Compose stack (`infra/docker/docker-compose.yml`) — see [docs/architecture.md](docs/architecture.md) and [docs/api.md](docs/api.md)
 4. **Phase 4: Real-Time Frontend Dashboard & Integration** *(Completed & Browser Verified)*
    - React 18 + TypeScript + Tailwind CSS industrial command center (`apps/web-dashboard/`)
-   - 8 routes: Landing (`/`), Operations (`/dashboard`), Detection Studio (`/detect`), Video Analysis (`/video`), Violations (`/violations`), Analytics (`/analytics`), Model Insights (`/model-insights`), System Health (`/health`)
-   - Nginx reverse proxy (`/api/`, `/inference/`, `/socket.io/`), Vitest (`4/4` passed), `tsc -b && vite build` passed, and live Dockerized browser verification — see [docs/phase4-report.md](docs/phase4-report.md)
+   - Nginx reverse proxy (`/api/`, `/inference/`, `/socket.io/`), Vitest (`4/4` passed), `tsc -b && vite build` passed — see [docs/phase4-report.md](docs/phase4-report.md)
+5. **Phase 5A: Real-Time Computer Vision & Industrial Command Center** *(Completed & Live Verified)*
+   - Live browser webcam binary WebSocket inference (`CameraStreamManager`, latest-frame backpressure, exponential backoff)
+   - Per-camera ByteTrack tracking & PPE-to-worker association (`11/11` Python tests passed)
+   - Multi-camera registry, interactive SVG restricted-zone editor, configurable safety rules, real-time incident center, and live telemetry
+   - Routes: `/live-monitoring`, `/cameras`, `/zones`, `/rules`, `/incidents`, `/telemetry` (plus all 8 Phase 4 routes)
+   - Multi-stream CPU benchmark (`1/2/4` streams at `4 FPS` target: `3.90 FPS` achieved, `0` drops) — see [docs/phase5a-report.md](file:///c:/Users/saivi/OneDrive/Documents/VisionGuard%20AI/docs/phase5a-report.md)
 
 ## Setup & Commands
 

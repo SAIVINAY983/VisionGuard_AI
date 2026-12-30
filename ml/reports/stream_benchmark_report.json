@@ -1,0 +1,40 @@
+{
+  "tiers": [
+    {
+      "streams": 1,
+      "duration_sec": 10.0,
+      "target_fps_per_stream": 4.0,
+      "achieved_fps_per_stream": 3.9,
+      "total_frames_processed": 39,
+      "total_dropped_frames": 0,
+      "mean_latency_ms": 40.8,
+      "max_p95_latency_ms": 47.48,
+      "mean_process_cpu_percent": 560.9,
+      "peak_process_memory_mb": 191.43
+    },
+    {
+      "streams": 2,
+      "duration_sec": 10.0,
+      "target_fps_per_stream": 4.0,
+      "achieved_fps_per_stream": 3.9,
+      "total_frames_processed": 78,
+      "total_dropped_frames": 0,
+      "mean_latency_ms": 75.31,
+      "max_p95_latency_ms": 142.32,
+      "mean_process_cpu_percent": 556.7,
+      "peak_process_memory_mb": 238.2
+    },
+    {
+      "streams": 4,
+      "duration_sec": 10.0,
+      "target_fps_per_stream": 4.0,
+      "achieved_fps_per_stream": 3.9,
+      "total_frames_processed": 156,
+      "total_dropped_frames": 0,
+      "mean_latency_ms": 63.22,
+      "max_p95_latency_ms": 98.26,
+      "mean_process_cpu_percent": 622.7,
+      "peak_process_memory_mb": 256.2
+    }
+  ]
+}
