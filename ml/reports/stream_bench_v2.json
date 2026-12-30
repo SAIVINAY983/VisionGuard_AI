@@ -1,0 +1,28 @@
+{
+  "tiers": [
+    {
+      "streams": 1,
+      "duration_sec": 10.0,
+      "target_fps_per_stream": 4.0,
+      "achieved_fps_per_stream": 3.9,
+      "total_frames_processed": 39,
+      "total_dropped_frames": 0,
+      "mean_latency_ms": 44.03,
+      "max_p95_latency_ms": 59.9,
+      "mean_process_cpu_percent": 542.3,
+      "peak_process_memory_mb": 411.26
+    },
+    {
+      "streams": 4,
+      "duration_sec": 10.0,
+      "target_fps_per_stream": 4.0,
+      "achieved_fps_per_stream": 3.6,
+      "total_frames_processed": 144,
+      "total_dropped_frames": 0,
+      "mean_latency_ms": 84.77,
+      "max_p95_latency_ms": 164.51,
+      "mean_process_cpu_percent": 624.2,
+      "peak_process_memory_mb": 1105.26
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "config": {
+    "num_images": 50,
+    "warmup_iterations": 5,
+    "imgsz": 640,
+    "conf_threshold": 0.25,
+    "iou_threshold": 0.45,
+    "device": "cpu"
+  },
+  "model_sizes_mb": {
+    "pytorch_pt": 5.23,
+    "onnx": 10.096
+  },
+  "pytorch_cpu": {
+    "end_to_end": {
+      "mean_ms": 75.417,
+      "median_ms": 70.676,
+      "p95_ms": 110.773,
+      "fps": 13.26
+    },
+    "model_only": {
+      "mean_ms": 70.66,
+      "median_ms": 66.411,
+      "p95_ms": 105.564,
+      "fps": 14.15
+    }
+  },
+  "onnx_runtime_cpu": {
+    "end_to_end": {
+      "mean_ms": 42.596,
+      "median_ms": 41.668,
+      "p95_ms": 49.632,
+      "fps": 23.48
+    },
+    "model_only": {
+      "mean_ms": 37.495,
+      "median_ms": 36.621,
+      "p95_ms": 44.611,
+      "fps": 26.67
+    }
+  },
+  "consistency": {
+    "pytorch_total_detections": 729,
+    "onnx_total_detections": 727,
+    "matched_detections_iou_ge_0_5": 704,
+    "mean_matched_iou": 0.9461
+  }
+}

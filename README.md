@@ -69,9 +69,9 @@ visionguard-ai/
 6. **Phase 5B: Enterprise Safety Features & Human-in-the-Loop CV** *(Completed & Live Verified)*
    - RBAC Authentication (`ADMIN`, `SAFETY_OFFICER`, `OPERATOR`), scrypt + HS256 JWT, login rate limiting, audit logs, authenticated WebSockets
    - Bounded rolling evidence clip replay & retention cleanup, HITL Annotation Studio & YOLO export, forklift image-space proximity heuristic, worker movement heatmaps, camera health monitoring, and shift CSV/PDF reporting — see [docs/phase5b-report.md](docs/phase5b-report.md)
-7. **Phase 6: Model Improvement, Independent Evaluation & Production Reliability** *(Tooling, Calibration, INT8 Benchmark, Security Audit & Clean-Clone Verified)*
-   - Baseline `v1_yolo11n_25ep` preserved in `ml/models/manifest.json`; Colab Phase 6 experiments notebook ready
-   - `val` threshold calibration (`0.25` selected), ONNX INT8 vs FP32 benchmark (FP32 retained at `47.53 ms` vs `108.08 ms` INT8), security audit fixes, clean-clone verification, and 25 external images queued in `/annotation-studio` — see [docs/phase6-report.md](docs/phase6-report.md)
+7. **Phase 6: Model Improvement, Independent Evaluation & Production Reliability** *(GPU Experiments, Selection, Calibration, Security Audit & Clean-Clone Verified)*
+   - Executed Colab T4 GPU experiments: `v2_yolo11n_60ep` (`mAP50=0.7653`, `no_helmet R=0.5735`, `no_vest R=0.6291`, `57.24 ms` CPU / `3.6 FPS` across 4 streams) and `v3_yolo11s_40ep` (`mAP50=0.7956`, `135.44 ms` CPU / `2.3 FPS` across 4 streams)
+   - Promoted **`v2_yolo11n_60ep`** as active model (`ml/models/manifest.json`), preserving `v1_yolo11n_25ep` as fallback; `val` threshold `0.25` frozen, FP32 ONNX retained over INT8 (`47.53 ms` vs `108.08 ms`), security audit fixes, clean-clone verified, and 25 external images queued in `/annotation-studio` — see [docs/phase6-report.md](docs/phase6-report.md)
 
 ## Licensing & Attribution
 - **Dataset**: Ultralytics Construction-PPE (`CC BY 4.0`) + 25 Wikimedia Commons external test images (`CC0` / `Public Domain` / `CC BY` / `CC BY-SA`, attributed in `data/external-test/manifest.json`).

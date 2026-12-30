@@ -102,6 +102,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser.add_argument("--duration-sec", type=float, default=10.0)
     parser.add_argument("--target-fps", type=float, default=4.0)
     parser.add_argument("--streams", type=str, default="1,2,4")
+    parser.add_argument("--model", type=str, default="ml/models/best.onnx")
     parser.add_argument(
         "--output", type=Path, default=Path("ml/reports/stream_benchmark_report.json")
     )
@@ -114,7 +115,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     engine = create_inference_engine(
         backend="onnx",
-        model_path="ml/models/best.onnx",
+        model_path=args.model,
         intra_op_num_threads=6,
         inter_op_num_threads=1,
     )
