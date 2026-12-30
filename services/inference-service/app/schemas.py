@@ -73,6 +73,7 @@ class ViolationEventV1(BaseModel):
     zone_id: Optional[str] = None
     severity: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"] = "HIGH"
     evidence_image_path: Optional[str] = None
+    clip_path: Optional[str] = None
 
 
 class SystemEventV1(BaseModel):

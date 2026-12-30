@@ -31,6 +31,10 @@ from app.violation_detector import ViolationDetector
 from app.tracker import ByteTracker, associate_ppe_to_tracks
 from app.zone_detector import RestrictedZoneDetector
 from app.rule_engine import SafetyRuleEngine
+from app.evidence_buffer import RollingEvidenceManager
+from app.forklift_proximity import ForkliftProximityMonitor
+from app.camera_health import CameraHealthMonitor
+from app.movement_heatmap import MovementHeatmapAggregator
 
 logger = logging.getLogger("visionguard.streams")
 
@@ -150,6 +154,10 @@ class CameraStreamManager:
         capture_factory: Optional[Callable[[Any], Any]] = None,
         zone_detector: Optional[RestrictedZoneDetector] = None,
         rule_engine: Optional[SafetyRuleEngine] = None,
+        evidence_mgr: Optional[RollingEvidenceManager] = None,
+        proximity_monitor: Optional[ForkliftProximityMonitor] = None,
+        health_monitor: Optional[CameraHealthMonitor] = None,
+        heatmap_agg: Optional[MovementHeatmapAggregator] = None,
     ) -> None:
         self.engine = engine
         self.violation_detector = violation_detector
@@ -158,6 +166,10 @@ class CameraStreamManager:
         self._capture_factory = capture_factory or cv2.VideoCapture
         self.zone_detector = zone_detector or RestrictedZoneDetector(settings.evidence_dir)
         self.rule_engine = rule_engine or SafetyRuleEngine()
+        self.evidence_mgr = evidence_mgr or RollingEvidenceManager(settings.evidence_dir)
+        self.proximity_monitor = proximity_monitor or ForkliftProximityMonitor()
+        self.health_monitor = health_monitor or CameraHealthMonitor()
+        self.heatmap_agg = heatmap_agg or MovementHeatmapAggregator()
         self._streams: dict[str, CameraStreamState] = {}
         self._executor = ThreadPoolExecutor(
             max_workers=max(1, settings.worker_threads), thread_name_prefix="vg-stream"
@@ -278,6 +290,7 @@ class CameraStreamManager:
         self, st: CameraStreamState, bgr: np.ndarray, frame_seq: int
     ) -> dict[str, Any]:
         st._busy = True
+        self.evidence_mgr.push_frame(st.config.camera_id, bgr)
         loop = asyncio.get_running_loop()
         try:
             res = await loop.run_in_executor(
@@ -356,6 +369,9 @@ class CameraStreamManager:
         )
         viol_payloads = []
         for a in alerts:
+            clip_p = self.evidence_mgr.save_clip(
+                st.config.camera_id, a.event_id, fps=st.config.target_fps
+            )
             v_evt = ViolationEventV1(
                 event_id=a.event_id,
                 timestamp=a.timestamp,
@@ -372,11 +388,56 @@ class CameraStreamManager:
                 frame_index=a.frame_index,
                 track_id=a.track_id,
                 evidence_image_path=a.evidence_image_path,
+                clip_path=clip_p,
             )
             self.kafka_producer.publish(
                 self.settings.kafka_topic_violations, a.source_id, v_evt
             )
             viol_payloads.append(v_evt.model_dump())
+
+        # Forklift proximity & movement heatmap & camera health
+        self.heatmap_agg.record(st.config.camera_id, active_tracks, res.image_shape)
+        for prox in self.proximity_monitor.evaluate(
+            st.config.camera_id, active_tracks, res.detections
+        ):
+            p_evt = ViolationEventV1(
+                event_id=prox.event_id,
+                timestamp=prox.timestamp,
+                source_id=prox.camera_id,
+                violation_class="proximity_risk",
+                confidence=1.0,
+                bbox=BoundingBox(
+                    x1=round(prox.person_bbox[0], 2),
+                    y1=round(prox.person_bbox[1], 2),
+                    x2=round(prox.person_bbox[2], 2),
+                    y2=round(prox.person_bbox[3], 2),
+                ),
+                frame_index=frame_seq,
+                track_id=prox.person_track_id,
+                severity="HIGH",
+            )
+            self.kafka_producer.publish(
+                self.settings.kafka_topic_violations, prox.camera_id, p_evt
+            )
+            viol_payloads.append(p_evt.model_dump())
+
+        for issue in self.health_monitor.evaluate_frame(
+            st.config.camera_id, bgr, res.total_ms
+        ):
+            self.kafka_producer.publish(
+                self.settings.kafka_topic_system_events,
+                issue.camera_id,
+                SystemEventV1(
+                    event_type="camera.health",
+                    service=self.settings.service_name,
+                    status=issue.health_status,
+                    details={
+                        "camera_id": issue.camera_id,
+                        "issue_type": issue.issue_type,
+                        **issue.details,
+                    },
+                ),
+            )
 
         # Restricted zone evaluation
         rule_cfg = self.rule_engine.get_rule(st.config.camera_id)

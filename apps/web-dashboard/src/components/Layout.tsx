@@ -8,17 +8,24 @@ import {
   Camera,
   Cctv,
   Cpu,
+  FileSpreadsheet,
+  Flame,
   Gauge,
   LayoutDashboard,
   MapPin,
   Menu,
+  PenTool,
   Radio,
+  ScrollText,
+  Settings,
   ShieldCheck,
   Sliders,
+  Users,
   Video,
   X,
 } from 'lucide-react';
 import { useViolationsSocket } from '../hooks/useViolationsSocket';
+import { useAuth } from '../context/AuthContext';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Operations', icon: LayoutDashboard },
@@ -28,17 +35,24 @@ const NAV_ITEMS = [
   { to: '/rules', label: 'Safety Rules', icon: Sliders },
   { to: '/incidents', label: 'Incident Center', icon: BellRing },
   { to: '/telemetry', label: 'Live Telemetry', icon: Gauge },
+  { to: '/annotation-studio', label: 'Annotation Studio', icon: PenTool },
+  { to: '/heatmaps', label: 'Heatmaps', icon: Flame },
+  { to: '/reports', label: 'Shift Reports', icon: FileSpreadsheet },
   { to: '/detect', label: 'Detection Studio', icon: Camera },
   { to: '/video', label: 'Video Analysis', icon: Video },
   { to: '/violations', label: 'Violations', icon: AlertTriangle },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/model-insights', label: 'Model Insights', icon: Cpu },
   { to: '/health', label: 'System Health', icon: Activity },
+  { to: '/users', label: 'Users & RBAC', icon: Users },
+  { to: '/audit-logs', label: 'Audit Logs', icon: ScrollText },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 export function Layout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const { connected, lastEvent } = useViolationsSocket();
+  const { user, logout } = useAuth();
 
   return (
     <div className="min-h-screen bg-[#0B1120] text-slate-100 flex flex-col lg:flex-row">
@@ -125,6 +139,24 @@ export function Layout() {
               Last: {lastEvent.violation_class} ({lastEvent.source_id})
             </div>
           )}
+          <div className="pt-1.5 border-t border-slate-800/80 flex items-center justify-between">
+            {user ? (
+              <>
+                <span className="font-mono-num text-[#38BDF8] truncate">{user.role}</span>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="text-slate-400 hover:text-white underline"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="text-[#38BDF8] hover:underline font-mono-num">
+                Sign in (RBAC) →
+              </Link>
+            )}
+          </div>
         </div>
       </aside>
 

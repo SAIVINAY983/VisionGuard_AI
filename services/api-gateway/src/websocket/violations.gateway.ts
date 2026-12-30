@@ -6,6 +6,7 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { verifyJwt } from '../auth/auth.utils';
 
 @WebSocketGateway({
   cors: {
@@ -20,6 +21,18 @@ export class ViolationsGateway implements OnGatewayConnection, OnGatewayDisconne
   server!: Server;
 
   handleConnection(client: Socket): void {
+    if ((process.env.WS_AUTH_REQUIRED || 'false').toLowerCase() === 'true') {
+      const token =
+        (client.handshake.auth?.token as string) ||
+        (client.handshake.headers?.authorization || '').replace(/^Bearer\s+/i, '');
+      const secret = process.env.JWT_SECRET || 'visionguard-local-dev-secret';
+      const payload = token ? verifyJwt(token, secret) : null;
+      if (!payload) {
+        this.logger.warn(`Rejected unauthenticated WebSocket client: ${client.id}`);
+        client.disconnect(true);
+        return;
+      }
+    }
     this.logger.log(`WebSocket client connected: ${client.id}`);
   }
 

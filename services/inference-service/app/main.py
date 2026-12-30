@@ -394,6 +394,30 @@ def get_evidence_image(filename: str) -> FileResponse:
     return FileResponse(target, media_type="image/jpeg")
 
 
+@app.get("/evidence/clips/{filename}")
+def get_evidence_clip(filename: str) -> FileResponse:
+    safe_name = Path(filename).name
+    target = Path(settings.evidence_dir) / "clips" / safe_name
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail="Evidence clip not found")
+    return FileResponse(target, media_type="video/mp4")
+
+
+@app.get("/heatmaps/{camera_id}")
+def get_camera_heatmap(camera_id: str) -> dict[str, object]:
+    _require_ready()
+    assert state.stream_manager is not None
+    return state.stream_manager.heatmap_agg.get_snapshot(camera_id)
+
+
+@app.post("/evidence/cleanup")
+def run_evidence_cleanup() -> dict[str, int]:
+    _require_ready()
+    assert state.stream_manager is not None
+    removed = state.stream_manager.evidence_mgr.enforce_retention()
+    return {"removed_files": removed}
+
+
 # --- Live Camera Streams & Binary WebSocket Frame Ingestion ---
 
 class StreamRegisterRequest(BaseModel):

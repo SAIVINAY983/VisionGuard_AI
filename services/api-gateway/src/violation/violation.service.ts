@@ -18,6 +18,7 @@ export interface ViolationEventPayload {
   zone_id?: string | null;
   severity?: string;
   evidence_image_path?: string | null;
+  clip_path?: string | null;
 }
 
 @Injectable()
@@ -50,8 +51,8 @@ export class ViolationService {
       const insertRes = await client.query(
         `INSERT INTO safety_violations (
            event_id, source_id, job_id, violation_class, confidence,
-           bbox, frame_index, track_id, zone_id, severity, evidence_image_path, status, detected_at
-         ) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10, $11, 'OPEN', $12)
+           bbox, frame_index, track_id, zone_id, severity, evidence_image_path, clip_path, status, detected_at
+         ) VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10, $11, $12, 'OPEN', $13)
          ON CONFLICT (event_id) DO NOTHING
          RETURNING *`,
         [
@@ -66,6 +67,7 @@ export class ViolationService {
           evt.zone_id ?? null,
           evt.severity || 'HIGH',
           evt.evidence_image_path || null,
+          evt.clip_path || null,
           evt.timestamp,
         ],
       );
@@ -145,10 +147,24 @@ export class ViolationService {
       `SELECT * FROM violation_status_history WHERE violation_id = $1 ORDER BY changed_at DESC, id DESC`,
       [id],
     );
+    const notesRes = await this.db.query(
+      `SELECT * FROM incident_notes WHERE violation_id = $1 ORDER BY created_at DESC, id DESC`,
+      [id],
+    );
     return {
       ...res.rows[0],
       history: historyRes.rows,
+      notes: notesRes.rows,
     };
+  }
+
+  async addNote(id: number, note: string, authorEmail: string, authorRole: string) {
+    const res = await this.db.query(
+      `INSERT INTO incident_notes (violation_id, author_email, author_role, note)
+       VALUES ($1, $2, $3, $4) RETURNING *`,
+      [id, authorEmail, authorRole, note],
+    );
+    return res.rows[0];
   }
 
   async updateStatus(id: number, dto: UpdateViolationStatusDto) {

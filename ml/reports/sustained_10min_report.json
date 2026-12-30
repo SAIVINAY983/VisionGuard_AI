@@ -1,0 +1,16 @@
+{
+  "tiers": [
+    {
+      "streams": 1,
+      "duration_sec": 600.0,
+      "target_fps_per_stream": 4.0,
+      "achieved_fps_per_stream": 3.82,
+      "total_frames_processed": 2293,
+      "total_dropped_frames": 0,
+      "mean_latency_ms": 43.75,
+      "max_p95_latency_ms": 61.14,
+      "mean_process_cpu_percent": 497.0,
+      "peak_process_memory_mb": 192.63
+    }
+  ]
+}

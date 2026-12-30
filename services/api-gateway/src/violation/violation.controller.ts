@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Patch, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, ParseIntPipe, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard, Roles } from '../auth/auth.guard';
 import { ListViolationsQueryDto, UpdateViolationStatusDto } from './violation.dto';
 import { ViolationService } from './violation.service';
 
@@ -16,11 +17,29 @@ export class ViolationController {
     return this.violationService.getViolationById(id);
   }
 
+  @UseGuards(JwtAuthGuard)
+  @Roles('ADMIN', 'SAFETY_OFFICER', 'OPERATOR')
   @Patch(':id/status')
   updateStatus(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateViolationStatusDto,
   ) {
     return this.violationService.updateStatus(id, dto);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Roles('ADMIN', 'SAFETY_OFFICER', 'OPERATOR')
+  @Post(':id/notes')
+  addNote(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: { note: string },
+    @Req() req: any,
+  ) {
+    return this.violationService.addNote(
+      id,
+      body.note,
+      req.user?.email || 'operator',
+      req.user?.role || 'OPERATOR',
+    );
   }
 }

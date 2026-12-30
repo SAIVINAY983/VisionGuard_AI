@@ -101,6 +101,7 @@ def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--duration-sec", type=float, default=10.0)
     parser.add_argument("--target-fps", type=float, default=4.0)
+    parser.add_argument("--streams", type=str, default="1,2,4")
     parser.add_argument(
         "--output", type=Path, default=Path("ml/reports/stream_benchmark_report.json")
     )
@@ -122,9 +123,11 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     settings = Settings(kafka_enabled=False, worker_threads=2)
 
+    stream_tiers = [int(x.strip()) for x in args.streams.split(",") if x.strip()]
+
     async def _run_all():
         tiers = []
-        for n in (1, 2, 4):
+        for n in stream_tiers:
             print(f"Benchmarking {n} simultaneous stream(s) for {args.duration_sec}s...")
             res = await run_stream_tier(
                 n, args.duration_sec, args.target_fps, sample_bytes, engine, settings

@@ -1,0 +1,79 @@
+{
+  "crowded_images_evaluated": 10,
+  "total_persons_detected": 64,
+  "total_ppe_items_detected": 82,
+  "associated_ppe_items": 80,
+  "overall_association_rate": 0.9756,
+  "per_image": [
+    {
+      "image": "source-223442b1ecf2d156710f2b828bb05db2.jpg",
+      "persons_detected": 6,
+      "ppe_items_detected": 3,
+      "ppe_associated_to_tracks": 3,
+      "association_rate": 1.0
+    },
+    {
+      "image": "source-485eb05877af0e242d34e297d390c7cd.jpg",
+      "persons_detected": 7,
+      "ppe_items_detected": 8,
+      "ppe_associated_to_tracks": 8,
+      "association_rate": 1.0
+    },
+    {
+      "image": "source-4e4870d31f0c2ff366debd49c66a0803.jpg",
+      "persons_detected": 5,
+      "ppe_items_detected": 7,
+      "ppe_associated_to_tracks": 7,
+      "association_rate": 1.0
+    },
+    {
+      "image": "source-53cbca61c77e1f22da4e9c5a1e6acdb7.jpg",
+      "persons_detected": 6,
+      "ppe_items_detected": 4,
+      "ppe_associated_to_tracks": 4,
+      "association_rate": 1.0
+    },
+    {
+      "image": "source-56088ecf75821c1b93f4015a2bc0a071.jpg",
+      "persons_detected": 6,
+      "ppe_items_detected": 12,
+      "ppe_associated_to_tracks": 12,
+      "association_rate": 1.0
+    },
+    {
+      "image": "source-560a65e44fe956bc3c118c607d5f8c05.jpg",
+      "persons_detected": 14,
+      "ppe_items_detected": 2,
+      "ppe_associated_to_tracks": 2,
+      "association_rate": 1.0
+    },
+    {
+      "image": "source-565c1ab59a24c4d04e0909ae74c93f0d.jpg",
+      "persons_detected": 5,
+      "ppe_items_detected": 15,
+      "ppe_associated_to_tracks": 14,
+      "association_rate": 0.933
+    },
+    {
+      "image": "source-5fd28e2e77938704bc78db0ee3ed95c5.jpg",
+      "persons_detected": 7,
+      "ppe_items_detected": 17,
+      "ppe_associated_to_tracks": 16,
+      "association_rate": 0.941
+    },
+    {
+      "image": "source-5ff9631584ae41efd2b7f508e6b24947.jpg",
+      "persons_detected": 5,
+      "ppe_items_detected": 14,
+      "ppe_associated_to_tracks": 14,
+      "association_rate": 1.0
+    },
+    {
+      "image": "source-63861e8188160ca09d7e331600db6cad.jpg",
+      "persons_detected": 3,
+      "ppe_items_detected": 0,
+      "ppe_associated_to_tracks": 0,
+      "association_rate": 0.0
+    }
+  ]
+}
