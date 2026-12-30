@@ -49,12 +49,12 @@ visionguard-ai/
    - Local environment & hardware inspection
    - Monorepo initialization & documentation
    - Ultralytics Construction-PPE dataset verification, download, validation, and reporting
-2. **Phase 2: Computer Vision Model Training, Evaluation and Inference Optimization** *(In Progress — awaiting Colab GPU run)*
+2. **Phase 2: Computer Vision Model Training, Evaluation and Inference Optimization** *(Completed)*
    - Sample inspection, class imbalance analysis, and CVAT/LabelImg external test workflow
-   - Reproducible Google Colab GPU training (`yolo11n.pt`, 25 epochs, Drive checkpointing)
+   - Reproducible Google Colab GPU training (`yolo11n.pt`, 25 epochs on Tesla T4: `mAP50=0.7440`, `mAP50-95=0.5275`, `Precision=0.8633`, `Recall=0.6799`)
    - OOP ONNX Runtime + OpenCV inference engine (`ml/inference/onnx_engine.py`)
-   - PyTorch vs ONNX Runtime CPU benchmarking script (`ml/scripts/benchmark_inference.py`)
-   - Unit tests (`ml/tests/test_onnx_engine.py`)
+   - PyTorch CPU (`10.16 FPS` model-only) vs ONNX Runtime CPU (`6.17 FPS` model-only) benchmark (`mean IoU=0.9461`)
+   - Unit & real-model integration tests (`8/8` passing) — see [docs/phase2-report.md](docs/phase2-report.md)
 3. **Phase 3: Inference Service & Event-Driven Backend** *(Upcoming)*
 4. **Phase 4: Real-Time Frontend Dashboard & Integration** *(Upcoming)*
 
