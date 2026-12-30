@@ -61,7 +61,10 @@ visionguard-ai/
    - FastAPI inference microservice (`services/inference-service/`) with bounded video queue & `ViolationDetector`
    - NestJS API Gateway (`services/api-gateway/`) with PostgreSQL migrations, KafkaJS consumer + DLQ, and Socket.IO WebSockets
    - Docker Compose stack (`infra/docker/docker-compose.yml`) — see [docs/architecture.md](docs/architecture.md) and [docs/api.md](docs/api.md)
-4. **Phase 4: Real-Time Frontend Dashboard & Integration** *(Upcoming)*
+4. **Phase 4: Real-Time Frontend Dashboard & Integration** *(Completed & Browser Verified)*
+   - React 18 + TypeScript + Tailwind CSS industrial command center (`apps/web-dashboard/`)
+   - 8 routes: Landing (`/`), Operations (`/dashboard`), Detection Studio (`/detect`), Video Analysis (`/video`), Violations (`/violations`), Analytics (`/analytics`), Model Insights (`/model-insights`), System Health (`/health`)
+   - Nginx reverse proxy (`/api/`, `/inference/`, `/socket.io/`), Vitest (`4/4` passed), `tsc -b && vite build` passed, and live Dockerized browser verification — see [docs/phase4-report.md](docs/phase4-report.md)
 
 ## Setup & Commands
 

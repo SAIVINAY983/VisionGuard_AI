@@ -16,6 +16,7 @@ from uuid import uuid4
 import cv2
 import numpy as np
 from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import FileResponse
 
 # Ensure repo root and service dir are importable
 SERVICE_DIR = Path(__file__).resolve().parents[1]
@@ -359,3 +360,12 @@ def get_job_status(job_id: str) -> JobStatusResponse:
     if rec is None:
         raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
     return rec.to_response()
+
+
+@app.get("/evidence/{filename}")
+def get_evidence_image(filename: str) -> FileResponse:
+    safe_name = Path(filename).name
+    target = Path(settings.evidence_dir) / safe_name
+    if not target.exists() or not target.is_file():
+        raise HTTPException(status_code=404, detail="Evidence image not found")
+    return FileResponse(target, media_type="image/jpeg")

@@ -143,6 +143,29 @@ services:
         limits:
           memory: 1G
 
+  web-dashboard:
+    build:
+      context: ../..
+      dockerfile: apps/web-dashboard/Dockerfile
+    container_name: visionguard-web-dashboard
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+      inference-service:
+        condition: service_healthy
+    ports:
+      - "${WEB_HOST_PORT:-5173}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
 volumes:
   pgdata:
   kafkadata:
