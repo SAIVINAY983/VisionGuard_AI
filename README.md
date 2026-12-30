@@ -69,6 +69,13 @@ visionguard-ai/
 6. **Phase 5B: Enterprise Safety Features & Human-in-the-Loop CV** *(Completed & Live Verified)*
    - RBAC Authentication (`ADMIN`, `SAFETY_OFFICER`, `OPERATOR`), scrypt + HS256 JWT, login rate limiting, audit logs, authenticated WebSockets
    - Bounded rolling evidence clip replay & retention cleanup, HITL Annotation Studio & YOLO export, forklift image-space proximity heuristic, worker movement heatmaps, camera health monitoring, and shift CSV/PDF reporting — see [docs/phase5b-report.md](docs/phase5b-report.md)
+7. **Phase 6: Model Improvement, Independent Evaluation & Production Reliability** *(Tooling, Calibration, INT8 Benchmark, Security Audit & Clean-Clone Verified)*
+   - Baseline `v1_yolo11n_25ep` preserved in `ml/models/manifest.json`; Colab Phase 6 experiments notebook ready
+   - `val` threshold calibration (`0.25` selected), ONNX INT8 vs FP32 benchmark (FP32 retained at `47.53 ms` vs `108.08 ms` INT8), security audit fixes, clean-clone verification, and 25 external images queued in `/annotation-studio` — see [docs/phase6-report.md](docs/phase6-report.md)
+
+## Licensing & Attribution
+- **Dataset**: Ultralytics Construction-PPE (`CC BY 4.0`) + 25 Wikimedia Commons external test images (`CC0` / `Public Domain` / `CC BY` / `CC BY-SA`, attributed in `data/external-test/manifest.json`).
+- **Model Weights & Framework**: Ultralytics YOLO11 (`AGPL-3.0`). Trained weights are excluded from Git; run `py ml/scripts/acquire_models.py` or the Colab notebooks to obtain them.
 
 ## Setup & Commands
 

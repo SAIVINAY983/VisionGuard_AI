@@ -1,0 +1,18 @@
+{
+  "fp32_onnx": {
+    "size_mb": 10.096,
+    "e2e_mean_ms": 47.528,
+    "e2e_p95_ms": 59.777,
+    "model_mean_ms": 41.959,
+    "fps": 21.04,
+    "total_detections": 727
+  },
+  "int8_dynamic_onnx": {
+    "size_mb": 2.807,
+    "e2e_mean_ms": 108.081,
+    "e2e_p95_ms": 211.331,
+    "model_mean_ms": 102.082,
+    "fps": 9.25,
+    "total_detections": 715
+  }
+}

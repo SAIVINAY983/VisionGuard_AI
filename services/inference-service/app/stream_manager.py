@@ -61,7 +61,14 @@ def validate_source_config(source_type: str, source_uri: Optional[str]) -> None:
         if parsed.scheme not in {"rtsp", "rtsps"}:
             raise ValueError("RTSP source_uri must use rtsp:// or rtsps:// scheme")
         host = (parsed.hostname or "").lower()
-        if not host or host in {"169.254.169.254", "metadata.google.internal"}:
+        if not host or host in {
+            "169.254.169.254",
+            "metadata.google.internal",
+            "localhost",
+            "127.0.0.1",
+            "0.0.0.0",
+            "::1",
+        }:
             raise ValueError("Blocked unsafe RTSP host")
 
     elif source_type == "simulated_video":

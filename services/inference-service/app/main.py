@@ -387,18 +387,18 @@ def get_job_status(job_id: str) -> JobStatusResponse:
 
 @app.get("/evidence/{filename}")
 def get_evidence_image(filename: str) -> FileResponse:
-    safe_name = Path(filename).name
-    target = Path(settings.evidence_dir) / safe_name
-    if not target.exists() or not target.is_file():
+    base = Path(settings.evidence_dir).resolve()
+    target = (base / Path(filename).name).resolve()
+    if not target.is_relative_to(base) or not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="Evidence image not found")
     return FileResponse(target, media_type="image/jpeg")
 
 
 @app.get("/evidence/clips/{filename}")
 def get_evidence_clip(filename: str) -> FileResponse:
-    safe_name = Path(filename).name
-    target = Path(settings.evidence_dir) / "clips" / safe_name
-    if not target.exists() or not target.is_file():
+    base = (Path(settings.evidence_dir) / "clips").resolve()
+    target = (base / Path(filename).name).resolve()
+    if not target.is_relative_to(base) or not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="Evidence clip not found")
     return FileResponse(target, media_type="video/mp4")
 
