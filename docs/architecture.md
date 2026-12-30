@@ -35,3 +35,12 @@ flowchart LR
 - **Delivery Semantics**: At-least-once delivery (`acks=all`, `enable.idempotence=true` on producer; manual retry + DLQ on consumer) paired with **idempotent PostgreSQL writes** (`ON CONFLICT (event_id) DO NOTHING`).
 - **Topics**: `visionguard.detections`, `visionguard.violations`, `visionguard.system-events`, `visionguard.dead-letter`.
 - **Violation Lifecycle**: `OPEN` → `ACKNOWLEDGED` → `RESOLVED`, tracked in `violation_status_history`.
+
+## 5. Phase 7 Model Profile Management & Security Controls
+
+- **Single Active Model Policy**: `ModelManager` ([services/inference-service/app/model_manager.py](file:///c:/Users/saivi/OneDrive/Documents/VisionGuard%20AI/services/inference-service/app/model_manager.py)) keeps only **one** model loaded in memory at a time across three profiles: `performance` (`v1_yolo11n_25ep`), `balanced` (`v2_yolo11n_60ep`, default), and `accuracy` (`v3_yolo11s_40ep`).
+- **Atomic Switch & Rollback**: Switching loads and warms up the target model before atomically swapping engine references, rejects switches (`409 Conflict`) while video jobs are `QUEUED`/`PROCESSING`, resets per-camera ByteTrack state cleanly, and logs `model.switched` / `model.rollback` in `audit_logs`.
+- **Security Hardening**:
+  - **DNS-Resolved IPv4/IPv6 SSRF Guard** (`validate_source_config`): Resolves RTSP hostnames via `socket.getaddrinfo` and blocks loopback (`127.0.0.0/8`, `::1`, `::ffff:127.0.0.1`), link-local (`169.254.0.0/16`, `fe80::/10`), unspecified, multicast, and reserved ranges.
+  - **Evidence Authorization**: `/evidence/{filename}`, `/evidence/clips/{filename}`, and `/evidence/cleanup` enforce HS256 JWT validation when `EVIDENCE_AUTH_REQUIRED=true`.
+  - **Isolated Recruiter Demo Mode**: `DEMO_MODE=true` seeds clearly labelled `[SIMULATED]` cameras and `[DEMO_SEEDED]` incidents; one-click reset is restricted to `ADMIN` and audit-logged.

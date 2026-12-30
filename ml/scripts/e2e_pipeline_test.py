@@ -69,11 +69,18 @@ def main() -> int:
         assert len(violations) > 0, "Expected violations persisted via Kafka -> PostgreSQL"
 
         # 3. Violation status workflow (OPEN -> ACKNOWLEDGED -> RESOLVED)
+        r_login = client.post(
+            f"{GATEWAY_URL}/api/auth/login",
+            json={"email": "officer@visionguard.local", "password": "Officer@VisionGuard1"},
+        )
+        r_login.raise_for_status()
+        auth_headers = {"Authorization": f"Bearer {r_login.json()['access_token']}"}
         vid = violations[0]["id"]
         for next_status in ("ACKNOWLEDGED", "RESOLVED"):
             r_upd = client.patch(
                 f"{GATEWAY_URL}/api/violations/{vid}/status",
                 json={"status": next_status, "changed_by": "e2e-test", "note": f"E2E {next_status}"},
+                headers=auth_headers,
             )
             r_upd.raise_for_status()
             assert r_upd.json()["status"] == next_status

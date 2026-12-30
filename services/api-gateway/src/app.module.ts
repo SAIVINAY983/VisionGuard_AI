@@ -4,6 +4,7 @@ import { AnnotationModule } from './annotation/annotation.module';
 import { AuthModule } from './auth/auth.module';
 import { CameraModule } from './camera/camera.module';
 import { DatabaseModule } from './database/database.module';
+import { DemoModule } from './demo/demo.module';
 import { DetectionModule } from './detection/detection.module';
 import { HealthModule } from './health/health.module';
 import { KafkaModule } from './kafka/kafka.module';
@@ -18,6 +19,7 @@ import { ZoneModule } from './zone/zone.module';
   imports: [
     DatabaseModule,
     AuthModule,
+    DemoModule,
     WebsocketModule,
     DetectionModule,
     ViolationModule,

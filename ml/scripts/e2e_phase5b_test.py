@@ -99,9 +99,15 @@ def main() -> int:
         r_pdf.raise_for_status()
         assert r_pdf.content.startswith(b"%PDF-1.4")
 
-        r_clean = client.post(f"{WEB_URL}/inference/evidence/cleanup")
+        # Verify evidence cleanup requires auth (401 without token, 200 with admin token)
+        r_clean_unauth = client.post(f"{WEB_URL}/inference/evidence/cleanup")
+        assert r_clean_unauth.status_code == 401
+        r_clean = client.post(
+            f"{WEB_URL}/inference/evidence/cleanup",
+            headers={"Authorization": f"Bearer {adm_tok}"},
+        )
         r_clean.raise_for_status()
-        print("Shift reports (JSON/CSV/PDF) and retention cleanup verified")
+        print("Shift reports (JSON/CSV/PDF) and authenticated retention cleanup verified")
 
     print("\nALL PHASE 5B E2E CHECKS PASSED!")
     return 0

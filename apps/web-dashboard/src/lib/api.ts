@@ -24,12 +24,24 @@ export const inferenceApi = axios.create({
   timeout: 60000,
 });
 
+export function getAuthToken(): string | null {
+  try {
+    const raw = localStorage.getItem('vg_auth_session');
+    if (!raw) return null;
+    return JSON.parse(raw)?.token || null;
+  } catch {
+    return null;
+  }
+}
+
 export function getEvidenceUrl(evidencePath: string | null | undefined): string | null {
   if (!evidencePath) return null;
   const parts = evidencePath.replace(/\\/g, '/').split('/');
   const file = parts[parts.length - 1];
   if (!file) return null;
-  return `${ENV.inferenceBaseUrl}/evidence/${encodeURIComponent(file)}`;
+  const token = getAuthToken();
+  const base = `${ENV.inferenceBaseUrl}/evidence/${encodeURIComponent(file)}`;
+  return token ? `${base}?token=${encodeURIComponent(token)}` : base;
 }
 
 export async function fetchAnalyticsSummary(): Promise<AnalyticsSummary> {

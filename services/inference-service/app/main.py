@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
+import hmac
 import json
 import logging
 import sys
 import tempfile
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
@@ -15,7 +18,7 @@ from uuid import uuid4
 
 import cv2
 import numpy as np
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -27,10 +30,10 @@ for p in (str(REPO_ROOT), str(SERVICE_DIR)):
         sys.path.insert(0, p)
 
 from ml.inference.base import BasePPEInferenceEngine
-from ml.inference.factory import create_inference_engine
 from app.config import settings
 from app.job_manager import InferenceMetricsTracker, VideoJobManager
 from app.kafka_producer import VisionGuardKafkaProducer
+from app.model_manager import ModelBusyError, ModelManager
 from app.schemas import (
     BoundingBox,
     DetectionDTO,
@@ -60,6 +63,7 @@ ALLOWED_VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv"}
 
 class _AppState:
     engine: Optional[BasePPEInferenceEngine] = None
+    model_manager: Optional[ModelManager] = None
     violation_detector: Optional[ViolationDetector] = None
     kafka_producer: Optional[VisionGuardKafkaProducer] = None
     job_manager: Optional[VideoJobManager] = None
@@ -78,21 +82,8 @@ state = _AppState()
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     logger.info(json.dumps("Initializing VisionGuard inference service"))
-    state.engine = create_inference_engine(
-        backend=settings.inference_backend,
-        model_path=(
-            settings.onnx_model_path
-            if settings.inference_backend == "onnx"
-            else settings.pt_model_path
-        ),
-        conf_threshold=settings.confidence_threshold,
-        iou_threshold=settings.iou_threshold,
-        intra_op_num_threads=settings.onnx_intra_op_threads,
-        inter_op_num_threads=settings.onnx_inter_op_threads,
-    )
-    # Warm up session once at startup
-    dummy = np.zeros((640, 640, 3), dtype=np.uint8)
-    state.engine.predict_image(dummy)
+    state.model_manager = ModelManager(settings)
+    state.engine = state.model_manager.initialize_sync()
 
     state.violation_detector = ViolationDetector(
         confidence_threshold=settings.violation_confidence_threshold,
@@ -173,14 +164,63 @@ def health() -> dict[str, str]:
 def ready() -> dict[str, object]:
     if not state.ready or state.engine is None:
         raise HTTPException(status_code=503, detail="Model not loaded")
-    return {"ready": True, "backend": state.engine.backend_name}
+    return {
+        "ready": True,
+        "backend": state.engine.backend_name,
+        "active_model": state.model_manager.active_model_id if state.model_manager else None,
+    }
 
 
 @app.get("/model/info")
 def model_info() -> dict[str, object]:
     _require_ready()
     assert state.engine is not None
-    return state.engine.model_info()
+    info = state.engine.model_info()
+    if state.model_manager is not None:
+        prof = state.model_manager.list_profiles()
+        info["active_model"] = prof["active_model"]
+        info["active_profile"] = prof["active_profile"]
+        info["previous_model"] = prof["previous_model"]
+        info["loaded_at"] = prof["loaded_at"]
+        info["last_warmup_ms"] = prof["last_warmup_ms"]
+    return info
+
+
+@app.get("/model/profiles")
+def model_profiles() -> dict[str, object]:
+    _require_ready()
+    assert state.model_manager is not None
+    return state.model_manager.list_profiles()
+
+
+class ModelSwitchRequest(BaseModel):
+    profile_or_model: str = Field(..., min_length=1, max_length=64)
+
+
+@app.post("/model/switch")
+async def switch_model(req: ModelSwitchRequest) -> dict[str, object]:
+    _require_ready()
+    assert state.model_manager is not None
+    try:
+        return await state.model_manager.switch_model(req.profile_or_model, state)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ModelBusyError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+
+
+@app.post("/model/rollback")
+async def rollback_model() -> dict[str, object]:
+    _require_ready()
+    assert state.model_manager is not None
+    try:
+        return await state.model_manager.rollback(state)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ModelBusyError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
 
 
 @app.get("/metrics")
@@ -385,8 +425,41 @@ def get_job_status(job_id: str) -> JobStatusResponse:
     return rec.to_response()
 
 
+def _verify_hs256_jwt(token: str, secret: str) -> dict[str, object]:
+    try:
+        header_b64, payload_b64, sig_b64 = token.split(".")
+        signing_input = f"{header_b64}.{payload_b64}".encode("utf-8")
+        expected_sig = hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
+        expected_b64 = base64.urlsafe_b64encode(expected_sig).rstrip(b"=").decode("ascii")
+        if not hmac.compare_digest(sig_b64, expected_b64):
+            raise ValueError("Invalid signature")
+        padded = payload_b64 + "=" * (-len(payload_b64) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
+        if "exp" in payload and time.time() > float(payload["exp"]):
+            raise ValueError("Token expired")
+        return payload
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail="Invalid or expired evidence token") from exc
+
+
+def require_evidence_auth(
+    authorization: Optional[str] = Header(None),
+    token: Optional[str] = Query(None),
+) -> None:
+    if not settings.evidence_auth_required:
+        return
+    raw_token = ""
+    if authorization and authorization.startswith("Bearer "):
+        raw_token = authorization[7:].strip()
+    elif token:
+        raw_token = token.strip()
+    if not raw_token:
+        raise HTTPException(status_code=401, detail="Evidence access requires authentication")
+    _verify_hs256_jwt(raw_token, settings.jwt_secret)
+
+
 @app.get("/evidence/{filename}")
-def get_evidence_image(filename: str) -> FileResponse:
+def get_evidence_image(filename: str, _auth: None = Depends(require_evidence_auth)) -> FileResponse:
     base = Path(settings.evidence_dir).resolve()
     target = (base / Path(filename).name).resolve()
     if not target.is_relative_to(base) or not target.exists() or not target.is_file():
@@ -395,7 +468,7 @@ def get_evidence_image(filename: str) -> FileResponse:
 
 
 @app.get("/evidence/clips/{filename}")
-def get_evidence_clip(filename: str) -> FileResponse:
+def get_evidence_clip(filename: str, _auth: None = Depends(require_evidence_auth)) -> FileResponse:
     base = (Path(settings.evidence_dir) / "clips").resolve()
     target = (base / Path(filename).name).resolve()
     if not target.is_relative_to(base) or not target.exists() or not target.is_file():
@@ -411,7 +484,7 @@ def get_camera_heatmap(camera_id: str) -> dict[str, object]:
 
 
 @app.post("/evidence/cleanup")
-def run_evidence_cleanup() -> dict[str, int]:
+def run_evidence_cleanup(_auth: None = Depends(require_evidence_auth)) -> dict[str, int]:
     _require_ready()
     assert state.stream_manager is not None
     removed = state.stream_manager.evidence_mgr.enforce_retention()

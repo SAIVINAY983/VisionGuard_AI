@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import logging
 import re
+import socket
 import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
@@ -18,7 +20,7 @@ import cv2
 import numpy as np
 
 from ml.inference.base import BasePPEInferenceEngine
-from app.config import Settings
+from app.config import Settings, settings as default_settings
 from app.kafka_producer import VisionGuardKafkaProducer
 from app.schemas import (
     BoundingBox,
@@ -49,8 +51,28 @@ def sanitize_uri(uri: Optional[str]) -> Optional[str]:
     return _CREDENTIAL_RE.sub(r"\1://***:***@", uri)
 
 
-def validate_source_config(source_type: str, source_uri: Optional[str]) -> None:
-    """Validate source_type and prevent SSRF / arbitrary local file access on network streams."""
+def _is_unsafe_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address, allow_private: bool) -> bool:
+    if isinstance(ip_obj, ipaddress.IPv6Address) and ip_obj.ipv4_mapped:
+        ip_obj = ip_obj.ipv4_mapped
+    if (
+        ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_unspecified
+        or ip_obj.is_multicast
+        or ip_obj.is_reserved
+    ):
+        return True
+    if not allow_private and ip_obj.is_private:
+        return True
+    return False
+
+
+def validate_source_config(
+    source_type: str,
+    source_uri: Optional[str],
+    allow_private_rtsp: Optional[bool] = None,
+) -> None:
+    """Validate source_type and prevent SSRF (IPv4/IPv6 + DNS) on network streams."""
     if source_type not in VALID_SOURCE_TYPES:
         raise ValueError(f"Unsupported source_type '{source_type}'")
 
@@ -60,7 +82,7 @@ def validate_source_config(source_type: str, source_uri: Optional[str]) -> None:
         parsed = urlparse(source_uri)
         if parsed.scheme not in {"rtsp", "rtsps"}:
             raise ValueError("RTSP source_uri must use rtsp:// or rtsps:// scheme")
-        host = (parsed.hostname or "").lower()
+        host = (parsed.hostname or "").strip().lower()
         if not host or host in {
             "169.254.169.254",
             "metadata.google.internal",
@@ -70,6 +92,32 @@ def validate_source_config(source_type: str, source_uri: Optional[str]) -> None:
             "::1",
         }:
             raise ValueError("Blocked unsafe RTSP host")
+
+        allow_priv = (
+            default_settings.allow_private_rtsp
+            if allow_private_rtsp is None
+            else allow_private_rtsp
+        )
+        try:
+            ip_obj = ipaddress.ip_address(host.strip("[]"))
+            if _is_unsafe_ip(ip_obj, allow_priv):
+                raise ValueError(f"Blocked unsafe RTSP IP address: {ip_obj}")
+        except ValueError as exc:
+            if "Blocked unsafe" in str(exc):
+                raise
+            # Hostname: resolve DNS and validate all returned IPv4/IPv6 targets
+            try:
+                port = parsed.port or 554
+                infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+            except socket.gaierror as dns_exc:
+                raise ValueError(f"RTSP host DNS resolution failed: {host}") from dns_exc
+            if not infos:
+                raise ValueError(f"RTSP host resolved to no addresses: {host}")
+            for info in infos:
+                addr_str = info[4][0].split("%")[0]
+                resolved_ip = ipaddress.ip_address(addr_str)
+                if _is_unsafe_ip(resolved_ip, allow_priv):
+                    raise ValueError(f"Blocked unsafe resolved RTSP IP: {resolved_ip}")
 
     elif source_type == "simulated_video":
         if not source_uri:

@@ -1,0 +1,98 @@
+{
+  "active_model": "v2_yolo11n_60ep",
+  "fallback_model": "v1_yolo11n_25ep",
+  "frozen_thresholds": {
+    "default_conf": 0.25,
+    "default_iou": 0.45,
+    "calibration_split": "val_200_images"
+  },
+  "models": {
+    "v1_yolo11n_25ep": {
+      "architecture": "yolo11n",
+      "training_method": "transfer_learning_from_yolo11n_pt",
+      "epochs": 25,
+      "imgsz": 640,
+      "pt_path": "ml/models/v1_yolo11n_25ep/best.pt",
+      "onnx_path": "ml/models/v1_yolo11n_25ep/best.onnx",
+      "val_metrics": {
+        "precision": 0.8633,
+        "recall": 0.6799,
+        "mAP50": 0.7440,
+        "mAP50_95": 0.5275,
+        "no_helmet_recall": 0.5307,
+        "no_vest_recall": 0.6193
+      },
+      "cpu_benchmark": {
+        "onnx_e2e_mean_ms": 42.596,
+        "onnx_p95_ms": 49.632,
+        "onnx_fps": 23.48,
+        "onnx_size_mb": 10.096,
+        "baseline_note": "Initial Phase 3 optimized ONNX benchmark on idle CPU recorded 33.583 ms (29.78 FPS); 42.596 ms measured alongside running Docker stack."
+      }
+    },
+    "v2_yolo11n_60ep": {
+      "architecture": "yolo11n",
+      "training_method": "fresh_60ep_transfer_learning_from_yolo11n_pt_cos_lr",
+      "epochs": 60,
+      "imgsz": 640,
+      "training_duration_hours": 0.41,
+      "gpu_memory_gb": 3.07,
+      "pt_path": "ml/models/v2_yolo11n_60ep/best.pt",
+      "onnx_path": "ml/models/v2_yolo11n_60ep/best.onnx",
+      "val_metrics": {
+        "precision": 0.8629,
+        "recall": 0.7051,
+        "mAP50": 0.7653,
+        "mAP50_95": 0.5459,
+        "no_helmet_precision": 0.9032,
+        "no_helmet_recall": 0.5735,
+        "no_helmet_f1": 0.7016,
+        "no_vest_precision": 0.8720,
+        "no_vest_recall": 0.6291,
+        "no_vest_f1": 0.7309
+      },
+      "cpu_benchmark": {
+        "onnx_e2e_mean_ms": 57.238,
+        "onnx_median_ms": 56.397,
+        "onnx_p95_ms": 67.683,
+        "onnx_fps": 17.47,
+        "onnx_size_mb": 10.096,
+        "stream_1_fps": 3.9,
+        "stream_4_fps_per_stream": 3.6,
+        "stream_4_mean_latency_ms": 84.77
+      }
+    },
+    "v3_yolo11s_40ep": {
+      "architecture": "yolo11s",
+      "training_method": "fresh_40ep_transfer_learning_from_yolo11s_pt_cos_lr",
+      "epochs": 40,
+      "imgsz": 640,
+      "training_duration_hours": 0.281,
+      "gpu_memory_gb": 4.96,
+      "pt_path": "ml/models/v3_yolo11s_40ep/best.pt",
+      "onnx_path": "ml/models/v3_yolo11s_40ep/best.onnx",
+      "val_metrics": {
+        "precision": 0.8850,
+        "recall": 0.7390,
+        "mAP50": 0.7956,
+        "mAP50_95": 0.5805,
+        "no_helmet_precision": 0.8944,
+        "no_helmet_recall": 0.6145,
+        "no_helmet_f1": 0.7285,
+        "no_vest_precision": 0.9109,
+        "no_vest_recall": 0.6846,
+        "no_vest_f1": 0.7817
+      },
+      "cpu_benchmark": {
+        "onnx_e2e_mean_ms": 135.441,
+        "onnx_median_ms": 130.244,
+        "onnx_p95_ms": 171.713,
+        "onnx_fps": 7.38,
+        "onnx_size_mb": 36.103,
+        "stream_1_fps": 3.9,
+        "stream_4_fps_per_stream": 2.3,
+        "stream_4_mean_latency_ms": 216.3
+      }
+    }
+  }
+}

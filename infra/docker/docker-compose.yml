@@ -82,6 +82,8 @@ services:
         condition: service_completed_successfully
     environment:
       INFERENCE_BACKEND: ${INFERENCE_BACKEND:-onnx}
+      DEFAULT_MODEL_PROFILE: ${DEFAULT_MODEL_PROFILE:-balanced}
+      MODEL_MANIFEST_PATH: /app/models/manifest.json
       ONNX_MODEL_PATH: /app/models/best.onnx
       PT_MODEL_PATH: /app/models/best.pt
       ONNX_INTRA_OP_THREADS: ${ONNX_INTRA_OP_THREADS:-6}
@@ -95,10 +97,13 @@ services:
       KAFKA_ENABLED: "true"
       KAFKA_BROKERS: kafka:9092
       EVIDENCE_DIR: /app/data/evidence
+      JWT_SECRET: ${JWT_SECRET:-visionguard-local-dev-secret}
+      EVIDENCE_AUTH_REQUIRED: ${EVIDENCE_AUTH_REQUIRED:-true}
     ports:
       - "${INFERENCE_HOST_PORT:-8001}:8000"
     volumes:
       - ../../ml/models:/app/models:ro
+      - ../../data/samples:/app/data/samples:ro
       - evidencedata:/app/data/evidence
     healthcheck:
       test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')\""]

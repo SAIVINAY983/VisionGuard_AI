@@ -20,12 +20,19 @@ class Settings(BaseSettings):
 
     # Model & Inference Engine
     inference_backend: str = "onnx"
+    default_model_profile: str = "balanced"
+    model_manifest_path: str = "ml/models/manifest.json"
     onnx_model_path: str = "ml/models/best.onnx"
     pt_model_path: str = "ml/models/best.pt"
     onnx_intra_op_threads: int = 6
     onnx_inter_op_threads: int = 1
     confidence_threshold: float = 0.25
     iou_threshold: float = 0.45
+
+    # Security & Evidence Authorization
+    jwt_secret: str = "visionguard-local-dev-secret"
+    evidence_auth_required: bool = False
+    allow_private_rtsp: bool = True
 
     # Violation Detection
     violation_confidence_threshold: float = 0.35

@@ -14,8 +14,8 @@ describe('VisionGuard Dashboard Components', () => {
       </MemoryRouter>,
     );
     expect(screen.getAllByText(/VisionGuard AI/i).length).toBeGreaterThan(0);
-    expect(screen.getByText('74.40%')).toBeInTheDocument();
-    expect(screen.getByText('86.33%')).toBeInTheDocument();
+    expect(screen.getByText('76.53%')).toBeInTheDocument();
+    expect(screen.getByText(/86\.29%/)).toBeInTheDocument();
     expect(screen.getAllByText(/Launch Dashboard/i).length).toBeGreaterThan(0);
   });
 

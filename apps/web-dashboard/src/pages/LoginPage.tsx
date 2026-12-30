@@ -1,7 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Lock, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { gatewayApi } from '../lib/api';
+
+interface DemoAccount {
+  role: string;
+  email: string;
+  password: string;
+  scope: string;
+}
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -10,6 +18,18 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [demoAccounts, setDemoAccounts] = useState<DemoAccount[]>([]);
+
+  useEffect(() => {
+    gatewayApi
+      .get('/demo/status')
+      .then((res) => {
+        if (res.data?.demo_mode_enabled && Array.isArray(res.data?.demo_accounts)) {
+          setDemoAccounts(res.data.demo_accounts);
+        }
+      })
+      .catch(() => null);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,11 +94,37 @@ export function LoginPage() {
           </button>
         </form>
 
+        {demoAccounts.length > 0 && (
+          <div className="border-t border-slate-800 pt-3 space-y-2">
+            <div className="text-[11px] font-semibold text-slate-300">
+              Local Demo Accounts (Click to Autofill)
+            </div>
+            <div className="grid gap-1.5">
+              {demoAccounts.map((acc) => (
+                <button
+                  key={acc.role}
+                  type="button"
+                  onClick={() => {
+                    setEmail(acc.email);
+                    setPassword(acc.password);
+                  }}
+                  className="text-left bg-[#0B1120] border border-slate-800 hover:border-[#38BDF8] rounded px-2.5 py-1.5 text-[11px] transition-colors"
+                >
+                  <div className="flex items-center justify-between font-mono-num">
+                    <span className="text-[#38BDF8] font-semibold">{acc.role}</span>
+                    <span className="text-slate-300">{acc.email}</span>
+                  </div>
+                  <div className="text-slate-400 text-[10px] mt-0.5">{acc.scope}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="text-[11px] text-slate-400 border-t border-slate-800 pt-3">
           Roles: <span className="font-mono-num text-slate-300">ADMIN</span>,{' '}
           <span className="font-mono-num text-slate-300">SAFETY_OFFICER</span>,{' '}
-          <span className="font-mono-num text-slate-300">OPERATOR</span>. Demo accounts are seeded
-          via local environment configuration.
+          <span className="font-mono-num text-slate-300">OPERATOR</span>.
         </div>
       </div>
     </div>

@@ -72,6 +72,20 @@ visionguard-ai/
 7. **Phase 6: Model Improvement, Independent Evaluation & Production Reliability** *(GPU Experiments, Selection, Calibration, Security Audit & Clean-Clone Verified)*
    - Executed Colab T4 GPU experiments: `v2_yolo11n_60ep` (`mAP50=0.7653`, `no_helmet R=0.5735`, `no_vest R=0.6291`, `57.24 ms` CPU / `3.6 FPS` across 4 streams) and `v3_yolo11s_40ep` (`mAP50=0.7956`, `135.44 ms` CPU / `2.3 FPS` across 4 streams)
    - Promoted **`v2_yolo11n_60ep`** as active model (`ml/models/manifest.json`), preserving `v1_yolo11n_25ep` as fallback; `val` threshold `0.25` frozen, FP32 ONNX retained over INT8 (`47.53 ms` vs `108.08 ms`), security audit fixes, clean-clone verified, and 25 external images queued in `/annotation-studio` — see [docs/phase6-report.md](docs/phase6-report.md)
+8. **Phase 7: Model Management, Recruiter Demo & Production Verification** *(Completed & Verified)*
+   - Configurable single-model profiles (`performance`=`v1`, `balanced`=`v2` default, `accuracy`=`v3`) with atomic warm-up switching, active-job guard (`409`), rollback, and RBAC audit logging
+   - Sustained 10-minute `v2_yolo11n_60ep` monitoring test (`2,234` frames, `3.72 FPS`, `0` dropped frames, `46.34 ms` mean latency, `411.5 MB` peak RSS)
+   - Isolated recruiter demo mode (`POST /api/demo/reset`), 8-step guided walkthrough, upgraded `ModelInsightsPage` & `LandingPage`, DNS-resolved IPv4/IPv6 SSRF guard, JWT-protected evidence access, and SHA-256 verified `acquire_models.py` — see [docs/phase7-report.md](docs/phase7-report.md)
+
+## Quick Start (Docker Compose & Demo Mode)
+
+```bash
+cp .env.example .env
+py ml/scripts/acquire_models.py   # or --source-dir / --source-zip after Colab training
+docker compose -f infra/docker/docker-compose.yml up -d --build
+```
+
+Open `http://localhost:5173/login` and use the one-click **Demo Account** autofill (`ADMIN`, `SAFETY_OFFICER`, `OPERATOR`), or visit `http://localhost:5173/settings` as `ADMIN` to switch inference profiles (`performance` / `balanced` / `accuracy`) or reset the isolated demo environment.
 
 ## Licensing & Attribution
 - **Dataset**: Ultralytics Construction-PPE (`CC BY 4.0`) + 25 Wikimedia Commons external test images (`CC0` / `Public Domain` / `CC BY` / `CC BY-SA`, attributed in `data/external-test/manifest.json`).

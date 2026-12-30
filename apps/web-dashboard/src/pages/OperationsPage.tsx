@@ -17,6 +17,7 @@ import {
   YAxis,
 } from 'recharts';
 import { Link } from 'react-router-dom';
+import { GuidedOnboarding } from '../components/GuidedOnboarding';
 import { StatCard } from '../components/StatCard';
 import { StatusBadge } from '../components/StatusBadge';
 import {
@@ -112,6 +113,8 @@ export function OperationsPage() {
           </span>
         </div>
       </div>
+
+      <GuidedOnboarding />
 
       {summaryQ.isError && (
         <div className="p-3 rounded border border-red-500/30 bg-red-500/10 text-sm text-[#EF4444]">
