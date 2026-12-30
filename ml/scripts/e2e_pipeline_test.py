@@ -11,8 +11,10 @@ from pathlib import Path
 import cv2
 import httpx
 
-INFERENCE_URL = "http://localhost:8000"
-GATEWAY_URL = "http://localhost:3001"
+import os
+
+INFERENCE_URL = os.environ.get("INFERENCE_URL", "http://localhost:8001")
+GATEWAY_URL = os.environ.get("GATEWAY_URL", "http://localhost:3001")
 SAMPLE_IMG = Path(
     "data/construction-ppe/construction-ppe/images/val/source-ea0ae6faa6f33684ea285af1f6eae79c.jpg"
 )

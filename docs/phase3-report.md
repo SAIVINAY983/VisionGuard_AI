@@ -43,11 +43,23 @@ Benchmarked on **12th Gen Intel Core i5-1240P** (`imgsz=640`, `conf=0.25`, `iou=
 
 ---
 
-## 4. Blocker & Remaining Live Stack Verification
+## 4. Live Docker Compose Integration & E2E Verification
 
-- **Docker Desktop Linux Engine Unavailable**: `docker compose up -d --build` failed because `//./pipe/dockerDesktopLinuxEngine` did not come up within 60s (Docker Desktop needs to be opened/initialized interactively on Windows).
-- **Pending Live E2E Run**: Once Docker Desktop is running, execute:
-  ```powershell
-  docker compose -f infra/docker/docker-compose.yml up -d --build
-  .\.venv\Scripts\python.exe ml/scripts/e2e_pipeline_test.py
-  ```
+- **Docker Engine**: Docker Desktop `29.5.2` (Linux containers, `7.60 GiB` VM RAM)
+- **Port Conflict Resolution**: Host port `8000` was occupied by an unrelated container (`gatevault-backend`); remapped `visionguard-inference` host port to `${INFERENCE_HOST_PORT:-8001}:8000` without disturbing unrelated containers.
+- **Kafka Topics Verified**: `visionguard.detections`, `visionguard.violations`, `visionguard.system-events`, `visionguard.dead-letter`.
+- **Live E2E Pipeline (`e2e_pipeline_test.py`)**: **PASSED**
+  - Image inference (`16` detections, `3` violations, `139.45 ms`) → Kafka → NestJS → PostgreSQL persistence (`3` rows)
+  - Status workflow (`OPEN` → `ACKNOWLEDGED` → `RESOLVED`) with `3`-entry `violation_status_history`
+  - Async video job (`2` sampled frames, `33` detections, `3` violations, `mean_inference_ms=79.2 ms`)
+  - Analytics `/api/analytics/summary` and `/api/analytics/trends` verified
+- **WebSocket & Cooldown Deduplication (`verify_ws_and_dedup.py`)**: **PASSED**
+  - Socket.IO `/ws` received `3` `violation.created` events and `1` `violation.updated` event in real time
+  - 8-frame identical video (`frame_stride=1`, `135` detections) emitted only `3` violation alerts (`30s` cooldown suppressed redundant per-frame alerts)
+- **Restart Recovery & Graceful Shutdown**: Restarted `inference-service` and `api-gateway`; NestJS consumer rejoined `visionguard-api-consumer` (`~25.8s` rebalance), consumed `service.started`, and retained all `12` detection events and `12` safety violations in PostgreSQL (`10` `OPEN`, `1` `ACKNOWLEDGED`, `1` `RESOLVED`).
+- **Container Resource Usage (`docker stats --no-stream`)**:
+  - `visionguard-postgres`: `43.14 MiB / 512 MiB` (`0.02%` CPU)
+  - `visionguard-kafka`: `392.8 MiB / 1 GiB` (`38.36%` RAM)
+  - `visionguard-inference`: `195.5 MiB / 2 GiB` (`0.21%` CPU)
+  - `visionguard-api-gateway`: `43.9 MiB / 1 GiB` (`10.57%` CPU)
+  - Total stack memory: **~675 MiB**

@@ -96,7 +96,7 @@ services:
       KAFKA_BROKERS: kafka:9092
       EVIDENCE_DIR: /app/data/evidence
     ports:
-      - "8000:8000"
+      - "${INFERENCE_HOST_PORT:-8001}:8000"
     volumes:
       - ../../ml/models:/app/models:ro
       - evidencedata:/app/data/evidence
