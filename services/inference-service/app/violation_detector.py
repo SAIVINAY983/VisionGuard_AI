@@ -36,6 +36,7 @@ def compute_iou_xyxy(
 class _TrackState:
     violation_class: str
     last_bbox: tuple[float, float, float, float]
+    track_id: Optional[int] = None
     consecutive_hits: int = 1
     last_seen_frame: int = 0
     last_emitted_ts: float = 0.0
@@ -52,6 +53,7 @@ class ViolationAlert:
     frame_index: int
     evidence_image_path: Optional[str]
     timestamp: str
+    track_id: Optional[int] = None
 
 
 class ViolationDetector:
@@ -92,6 +94,7 @@ class ViolationDetector:
         timestamp_iso: Optional[str] = None,
         now_monotonic: Optional[float] = None,
         is_single_image: bool = False,
+        track_ids: Optional[Sequence[Optional[int]]] = None,
     ) -> list[ViolationAlert]:
         """Filter detections for primary violations, apply temporal confirmation and cooldown."""
         from datetime import datetime, timezone
@@ -101,14 +104,13 @@ class ViolationDetector:
         required_hits = 1 if is_single_image else self.temporal_confirm_frames
 
         candidates = [
-            d
-            for d in detections
+            (d, track_ids[idx] if track_ids and idx < len(track_ids) else None)
+            for idx, d in enumerate(detections)
             if d.class_name in self.primary_classes
             and d.confidence >= self.confidence_threshold
         ]
 
         tracks = self._tracks_by_source.setdefault(source_id, [])
-        # Expire stale unconfirmed tracks older than 3 frames
         if not is_single_image:
             tracks[:] = [
                 t
@@ -118,7 +120,7 @@ class ViolationDetector:
             ]
 
         alerts: list[ViolationAlert] = []
-        for det in candidates:
+        for det, tid in candidates:
             if is_single_image:
                 event_id = str(uuid4())
                 ev_path = self._save_evidence(event_id, frame_bgr, detections)
@@ -133,15 +135,17 @@ class ViolationDetector:
                         frame_index=frame_index,
                         evidence_image_path=ev_path,
                         timestamp=ts_iso,
+                        track_id=tid,
                     )
                 )
                 continue
 
-            matched = self._find_matching_track(tracks, det.class_name, det.bbox_xyxy)
+            matched = self._find_matching_track(tracks, det.class_name, det.bbox_xyxy, tid)
             if matched is None:
                 matched = _TrackState(
                     violation_class=det.class_name,
                     last_bbox=det.bbox_xyxy,
+                    track_id=tid,
                     consecutive_hits=1,
                     last_seen_frame=frame_index,
                     last_emitted_ts=0.0,
@@ -154,6 +158,8 @@ class ViolationDetector:
                     matched.consecutive_hits = 1
                 matched.last_bbox = det.bbox_xyxy
                 matched.last_seen_frame = frame_index
+                if tid is not None:
+                    matched.track_id = tid
 
             in_cooldown = (
                 matched.last_emitted_ts > 0.0
@@ -174,6 +180,7 @@ class ViolationDetector:
                         frame_index=frame_index,
                         evidence_image_path=ev_path,
                         timestamp=ts_iso,
+                        track_id=matched.track_id,
                     )
                 )
 
@@ -184,7 +191,12 @@ class ViolationDetector:
         tracks: list[_TrackState],
         violation_class: str,
         bbox_xyxy: tuple[float, float, float, float],
+        track_id: Optional[int] = None,
     ) -> Optional[_TrackState]:
+        if track_id is not None:
+            for tr in tracks:
+                if tr.violation_class == violation_class and tr.track_id == track_id:
+                    return tr
         best_track: Optional[_TrackState] = None
         best_iou = 0.0
         for tr in tracks:

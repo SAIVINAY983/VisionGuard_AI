@@ -310,6 +310,7 @@ export function LiveMonitoringPage() {
                         fontFamily="JetBrains Mono, monospace"
                         fontWeight="600"
                       >
+                        {d.track_id ? `[T-${d.track_id}] ` : ''}
                         {d.class_name} {(d.confidence * 100).toFixed(0)}%
                       </text>
                     </g>
@@ -347,9 +348,9 @@ export function LiveMonitoringPage() {
                 </div>
               </div>
               <div className="bg-[#0B1120] border border-slate-800 rounded p-2.5">
-                <div className="text-slate-400">Dropped (Backpressure)</div>
+                <div className="text-slate-400">Dropped / Tracks</div>
                 <div className="text-sm text-[#F59E0B] mt-0.5">
-                  {stats ? stats.dropped_frames : 0}
+                  {stats ? `${stats.dropped_frames} / ${stats.active_tracks ?? 0}` : '0 / 0'}
                 </div>
               </div>
             </div>

@@ -28,6 +28,7 @@ from app.schemas import (
     ViolationEventV1,
 )
 from app.violation_detector import ViolationDetector
+from app.tracker import ByteTracker, associate_ppe_to_tracks
 
 logger = logging.getLogger("visionguard.streams")
 
@@ -95,6 +96,7 @@ class CameraStreamState:
     _input_ts: deque[float] = field(default_factory=lambda: deque(maxlen=60))
     _proc_ts: deque[float] = field(default_factory=lambda: deque(maxlen=60))
     _latencies_ms: deque[float] = field(default_factory=lambda: deque(maxlen=200))
+    _tracker: ByteTracker = field(default_factory=ByteTracker)
     _task: Optional[asyncio.Task[None]] = None
 
     def to_stats(self) -> dict[str, Any]:
@@ -289,20 +291,39 @@ class CameraStreamManager:
         st._latencies_ms.append(res.total_ms)
         st.last_heartbeat = datetime.now(timezone.utc).isoformat()
 
-        det_dtos = [
-            DetectionDTO(
-                class_id=d.class_id,
-                class_name=d.class_name,
-                confidence=round(d.confidence, 4),
-                bbox=BoundingBox(
-                    x1=round(d.bbox_xyxy[0], 2),
-                    y1=round(d.bbox_xyxy[1], 2),
-                    x2=round(d.bbox_xyxy[2], 2),
-                    y2=round(d.bbox_xyxy[3], 2),
-                ),
+        # Per-camera ByteTrack update on Person detections + PPE association
+        person_dets = [d for d in res.detections if d.class_name == "Person"]
+        active_tracks = st._tracker.update(person_dets)
+        st.active_tracks = len(active_tracks)
+        ppe_assoc = associate_ppe_to_tracks(active_tracks, res.detections)
+
+        det_track_ids: list[Optional[int]] = []
+        det_dtos: list[DetectionDTO] = []
+        for idx, d in enumerate(res.detections):
+            tid: Optional[int] = None
+            if d.class_name == "Person":
+                # Match Person detection to active track by exact bbox
+                for tr in active_tracks:
+                    if tr.bbox_xyxy == d.bbox_xyxy:
+                        tid = tr.track_id
+                        break
+            else:
+                tid = ppe_assoc.get(idx)
+            det_track_ids.append(tid)
+            det_dtos.append(
+                DetectionDTO(
+                    class_id=d.class_id,
+                    class_name=d.class_name,
+                    confidence=round(d.confidence, 4),
+                    bbox=BoundingBox(
+                        x1=round(d.bbox_xyxy[0], 2),
+                        y1=round(d.bbox_xyxy[1], 2),
+                        x2=round(d.bbox_xyxy[2], 2),
+                        y2=round(d.bbox_xyxy[3], 2),
+                    ),
+                    track_id=tid,
+                )
             )
-            for d in res.detections
-        ]
 
         alerts = self.violation_detector.evaluate_frame(
             source_id=st.config.camera_id,
@@ -310,6 +331,7 @@ class CameraStreamManager:
             frame_index=frame_seq,
             frame_bgr=bgr,
             is_single_image=False,
+            track_ids=det_track_ids,
         )
 
         # Publish structured events (never raw frames) to Kafka
@@ -342,6 +364,7 @@ class CameraStreamManager:
                     y2=round(a.bbox_xyxy[3], 2),
                 ),
                 frame_index=a.frame_index,
+                track_id=a.track_id,
                 evidence_image_path=a.evidence_image_path,
             )
             self.kafka_producer.publish(

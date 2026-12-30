@@ -12,6 +12,7 @@ export interface DetectionDTO {
   class_name: string;
   confidence: number;
   bbox: BoundingBox;
+  track_id?: number | null;
 }
 
 export interface ViolationRecord {

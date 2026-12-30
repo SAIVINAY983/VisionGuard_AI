@@ -25,6 +25,7 @@ class DetectionDTO(BaseModel):
     class_name: str
     confidence: float
     bbox: BoundingBox
+    track_id: Optional[int] = None
 
 
 class ViolationRecordDTO(BaseModel):
@@ -35,6 +36,7 @@ class ViolationRecordDTO(BaseModel):
     confidence: float
     bbox: BoundingBox
     frame_index: int = 0
+    track_id: Optional[int] = None
     evidence_image_path: Optional[str] = None
     timestamp: str = Field(default_factory=utc_now_iso)
 
@@ -67,6 +69,9 @@ class ViolationEventV1(BaseModel):
     confidence: float
     bbox: BoundingBox
     frame_index: int
+    track_id: Optional[int] = None
+    zone_id: Optional[str] = None
+    severity: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"] = "HIGH"
     evidence_image_path: Optional[str] = None
 
 
