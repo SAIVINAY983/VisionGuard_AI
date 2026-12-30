@@ -1,0 +1,132 @@
+{
+  "samples_generated": 6,
+  "classes_covered_count": 12,
+  "classes_covered": [
+    "Person",
+    "boots",
+    "forklift",
+    "gloves",
+    "goggles",
+    "helmet",
+    "no_boots",
+    "no_gloves",
+    "no_goggle",
+    "no_helmet",
+    "no_vest",
+    "vest"
+  ],
+  "samples": [
+    {
+      "sample_file": "sample_01_source-ea0ae6faa6f33684ea285af1f6eae79c.jpg",
+      "source_image": "source-ea0ae6faa6f33684ea285af1f6eae79c.jpg",
+      "split": "val",
+      "box_count": 34,
+      "classes_present": [
+        "Person",
+        "boots",
+        "forklift",
+        "gloves",
+        "helmet",
+        "no_boots",
+        "no_gloves",
+        "no_goggle",
+        "no_helmet",
+        "no_vest",
+        "vest"
+      ]
+    },
+    {
+      "sample_file": "sample_02_ultralytics-ppe-nov2026-022.jpg",
+      "source_image": "ultralytics-ppe-nov2026-022.jpg",
+      "split": "val",
+      "box_count": 59,
+      "classes_present": [
+        "Person",
+        "boots",
+        "gloves",
+        "goggles",
+        "helmet",
+        "no_boots",
+        "no_gloves",
+        "no_goggle",
+        "no_helmet",
+        "no_vest",
+        "vest"
+      ]
+    },
+    {
+      "sample_file": "sample_03_ultralytics-ppe-nov2026-024.jpg",
+      "source_image": "ultralytics-ppe-nov2026-024.jpg",
+      "split": "val",
+      "box_count": 61,
+      "classes_present": [
+        "Person",
+        "boots",
+        "gloves",
+        "goggles",
+        "helmet",
+        "no_boots",
+        "no_gloves",
+        "no_goggle",
+        "no_helmet",
+        "no_vest",
+        "vest"
+      ]
+    },
+    {
+      "sample_file": "sample_04_ultralytics-ppe-nov2026-697.jpg",
+      "source_image": "ultralytics-ppe-nov2026-697.jpg",
+      "split": "val",
+      "box_count": 23,
+      "classes_present": [
+        "Person",
+        "boots",
+        "forklift",
+        "gloves",
+        "helmet",
+        "no_boots",
+        "no_gloves",
+        "no_goggle",
+        "no_helmet",
+        "no_vest",
+        "vest"
+      ]
+    },
+    {
+      "sample_file": "sample_05_source-56088ecf75821c1b93f4015a2bc0a071.jpg",
+      "source_image": "source-56088ecf75821c1b93f4015a2bc0a071.jpg",
+      "split": "val",
+      "box_count": 33,
+      "classes_present": [
+        "Person",
+        "boots",
+        "forklift",
+        "gloves",
+        "helmet",
+        "no_boots",
+        "no_gloves",
+        "no_helmet",
+        "no_vest",
+        "vest"
+      ]
+    },
+    {
+      "sample_file": "sample_06_ultralytics-ppe-nov2026-050.jpg",
+      "source_image": "ultralytics-ppe-nov2026-050.jpg",
+      "split": "val",
+      "box_count": 28,
+      "classes_present": [
+        "Person",
+        "boots",
+        "gloves",
+        "goggles",
+        "helmet",
+        "no_gloves",
+        "no_goggle",
+        "no_helmet",
+        "no_vest",
+        "vest"
+      ]
+    }
+  ]
+}

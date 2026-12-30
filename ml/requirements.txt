@@ -1,7 +1,10 @@
-# Phase 1: Dataset preparation, validation, and reporting dependencies
+# Phase 1 & 2: Dataset preparation, validation, ONNX inference, and testing
 # (Uses only free, open-source packages)
 pillow>=10.0.0
 numpy>=1.26.0
 requests>=2.31.0
 pyyaml>=6.0.1
 tqdm>=4.66.0
+opencv-python-headless>=4.10.0
+onnxruntime>=1.19.0
+pytest>=8.0.0

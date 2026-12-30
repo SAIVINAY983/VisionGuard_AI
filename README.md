@@ -21,14 +21,19 @@ visionguard-ai/
 ├── data/
 │   └── construction-ppe/       # Dataset archive & extracted splits (gitignored)
 ├── docs/
-│   ├── dataset.md              # Dataset source, license, and preparation guide
-│   └── dataset-report.md       # Generated dataset statistics & validation report
+│   ├── annotation-and-preprocessing.md  # Class imbalance, CVAT/LabelImg, augmentation
+│   ├── dataset-report.md                # Generated dataset statistics & validation report
+│   ├── dataset.md                       # Dataset source, license, and preparation guide
+│   └── samples/                         # Annotated sample images covering all 12 classes
 ├── infra/
 │   └── docker/                 # Docker Compose & container configs (Phase 3+)
 ├── ml/
-│   ├── notebooks/              # Reproducible Google Colab GPU training notebooks
-│   ├── reports/                # Machine-readable validation & stats reports (JSON)
-│   ├── scripts/                # Dataset download, validation, and reporting scripts
+│   ├── inference/              # OOP ONNX Runtime + OpenCV inference engine
+│   ├── models/                 # Trained .pt and .onnx weights (gitignored)
+│   ├── notebooks/              # Reproducible Google Colab GPU training notebook
+│   ├── reports/                # Machine-readable validation, stats & benchmark reports
+│   ├── scripts/                # Dataset, sample inspection & benchmarking scripts
+│   ├── tests/                  # Unit tests for preprocessing, NMS & bbox transforms
 │   └── requirements.txt        # Python dependencies for ML & dataset tooling
 ├── services/
 │   ├── api-gateway/            # NestJS + Kafka + PostgreSQL service (Phase 3+)
@@ -40,35 +45,43 @@ visionguard-ai/
 
 ## Project Phases
 
-1. **Phase 1: Project Foundation and Dataset Preparation** *(Current)*
+1. **Phase 1: Project Foundation and Dataset Preparation** *(Completed)*
    - Local environment & hardware inspection
    - Monorepo initialization & documentation
    - Ultralytics Construction-PPE dataset verification, download, validation, and reporting
-   - Reproducible Google Colab GPU training notebook
-2. **Phase 2: Model Training, Evaluation & ONNX Optimization** *(Upcoming)*
+2. **Phase 2: Computer Vision Model Training, Evaluation and Inference Optimization** *(In Progress — awaiting Colab GPU run)*
+   - Sample inspection, class imbalance analysis, and CVAT/LabelImg external test workflow
+   - Reproducible Google Colab GPU training (`yolo11n.pt`, 25 epochs, Drive checkpointing)
+   - OOP ONNX Runtime + OpenCV inference engine (`ml/inference/onnx_engine.py`)
+   - PyTorch vs ONNX Runtime CPU benchmarking script (`ml/scripts/benchmark_inference.py`)
+   - Unit tests (`ml/tests/test_onnx_engine.py`)
 3. **Phase 3: Inference Service & Event-Driven Backend** *(Upcoming)*
 4. **Phase 4: Real-Time Frontend Dashboard & Integration** *(Upcoming)*
 
-## Phase 1 Quickstart
+## Setup & Commands
 
-### Prerequisites
-- Python 3.10+ (verified on Python 3.13.14)
-- Git 2.40+
+### Install ML Dependencies
+```bash
+py -m pip install -r ml/requirements.txt
+```
 
-### Setup
-1. Copy `.env.example` to `.env` and adjust paths if needed:
-   ```bash
-   cp .env.example .env
-   ```
-2. Install ML tooling dependencies:
-   ```bash
-   py -m pip install -r ml/requirements.txt
-   ```
-3. Download, validate, and generate the dataset report:
-   ```bash
-   py ml/scripts/download_dataset.py
-   py ml/scripts/validate_dataset.py
-   py ml/scripts/generate_dataset_report.py
-   ```
+### Phase 1: Dataset Preparation & Validation
+```bash
+py ml/scripts/download_dataset.py
+py ml/scripts/validate_dataset.py
+py ml/scripts/generate_dataset_report.py
+```
 
-See [docs/dataset.md](docs/dataset.md) for full dataset attribution, license (CC BY 4.0), and preparation details.
+### Phase 2: Sample Inspection, Testing & Benchmarking
+```bash
+# Generate annotated sample images covering all 12 classes
+py ml/scripts/inspect_samples.py
+
+# Run unit tests for preprocessing, NMS, and coordinate restoration
+py -m pytest ml/tests -v
+
+# After downloading best.pt and best.onnx from Colab into ml/models/:
+py ml/scripts/benchmark_inference.py --pt ml/models/best.pt --onnx ml/models/best.onnx
+```
+
+See [docs/dataset.md](docs/dataset.md) and [docs/annotation-and-preprocessing.md](docs/annotation-and-preprocessing.md) for full details.
