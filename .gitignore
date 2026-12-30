@@ -1,0 +1,52 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node.js
+node_modules/
+dist/
+build/
+.next/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Datasets & Large Binary Artifacts
+data/
+!data/.gitkeep
+*.zip
+*.tar.gz
+*.tar
+*.pt
+*.pth
+*.onnx
+*.engine
+*.weights
+
+# ML Runs & Temporary Outputs
+runs/
+wandb/
+mlruns/
+*.log
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

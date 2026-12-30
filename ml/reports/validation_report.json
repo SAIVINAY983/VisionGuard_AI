@@ -1,0 +1,35 @@
+{
+  "dataset_root": "data\\construction-ppe\\construction-ppe",
+  "splits": {
+    "train": {
+      "images": 800,
+      "valid_images": 800,
+      "labels": 800,
+      "valid_boxes": 11902
+    },
+    "val": {
+      "images": 200,
+      "valid_images": 200,
+      "labels": 200,
+      "valid_boxes": 2961
+    }
+  },
+  "summary": {
+    "corrupt_images_count": 0,
+    "missing_labels_count": 0,
+    "orphan_labels_count": 0,
+    "empty_label_files_count": 0,
+    "invalid_boxes_count": 0,
+    "exact_duplicate_groups_count": 0,
+    "perceptual_duplicate_groups_count": 0
+  },
+  "details": {
+    "corrupt_images": [],
+    "missing_labels": [],
+    "orphan_labels": [],
+    "empty_label_files": [],
+    "invalid_boxes": [],
+    "exact_duplicates": [],
+    "perceptual_duplicates": []
+  }
+}
