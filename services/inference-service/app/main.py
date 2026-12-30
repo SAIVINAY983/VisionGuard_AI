@@ -15,8 +15,9 @@ from uuid import uuid4
 
 import cv2
 import numpy as np
-from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 
 # Ensure repo root and service dir are importable
 SERVICE_DIR = Path(__file__).resolve().parents[1]
@@ -42,6 +43,7 @@ from app.schemas import (
     ViolationRecordDTO,
 )
 from app.violation_detector import ViolationDetector
+from app.stream_manager import CameraStreamConfig, CameraStreamManager
 
 logging.basicConfig(
     level=getattr(logging, settings.log_level.upper(), logging.INFO),
@@ -58,6 +60,8 @@ class _AppState:
     violation_detector: Optional[ViolationDetector] = None
     kafka_producer: Optional[VisionGuardKafkaProducer] = None
     job_manager: Optional[VideoJobManager] = None
+    stream_manager: Optional[CameraStreamManager] = None
+    active_ws_connections: int = 0
     metrics: InferenceMetricsTracker = InferenceMetricsTracker()
     ready: bool = False
 
@@ -105,6 +109,12 @@ async def lifespan(_app: FastAPI):
         metrics=state.metrics,
     )
     await state.job_manager.start()
+    state.stream_manager = CameraStreamManager(
+        engine=state.engine,
+        violation_detector=state.violation_detector,
+        kafka_producer=state.kafka_producer,
+        settings=settings,
+    )
     state.ready = True
 
     state.kafka_producer.publish(
@@ -122,6 +132,8 @@ async def lifespan(_app: FastAPI):
         yield
     finally:
         state.ready = False
+        if state.stream_manager is not None:
+            await state.stream_manager.shutdown()
         if state.job_manager is not None:
             await state.job_manager.stop()
         if state.kafka_producer is not None:
@@ -369,3 +381,124 @@ def get_evidence_image(filename: str) -> FileResponse:
     if not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="Evidence image not found")
     return FileResponse(target, media_type="image/jpeg")
+
+
+# --- Live Camera Streams & Binary WebSocket Frame Ingestion ---
+
+class StreamRegisterRequest(BaseModel):
+    camera_id: str = Field(..., min_length=1, max_length=64)
+    name: str = Field(..., min_length=1, max_length=128)
+    source_type: str = Field(..., pattern="^(webcam_ws|rtsp|usb|simulated_video)$")
+    source_uri: Optional[str] = None
+    target_fps: float = Field(4.0, ge=0.5, le=15.0)
+    conf_threshold: float = Field(0.25, ge=0.05, le=0.95)
+    iou_threshold: float = Field(0.45, ge=0.1, le=0.95)
+
+
+@app.get("/streams")
+def list_streams() -> dict[str, object]:
+    _require_ready()
+    assert state.stream_manager is not None
+    return {"streams": state.stream_manager.get_all_stats()}
+
+
+@app.post("/streams")
+def register_stream(req: StreamRegisterRequest) -> dict[str, object]:
+    _require_ready()
+    assert state.stream_manager is not None
+    try:
+        st = state.stream_manager.register_stream(
+            CameraStreamConfig(
+                camera_id=req.camera_id,
+                name=req.name,
+                source_type=req.source_type,
+                source_uri=req.source_uri,
+                target_fps=req.target_fps,
+                conf_threshold=req.conf_threshold,
+                iou_threshold=req.iou_threshold,
+            )
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    return st.to_stats()
+
+
+@app.post("/streams/{camera_id}/start")
+async def start_stream(camera_id: str) -> dict[str, object]:
+    _require_ready()
+    assert state.stream_manager is not None
+    try:
+        st = await state.stream_manager.start_stream(camera_id)
+        return st.to_stats()
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/streams/{camera_id}/stop")
+async def stop_stream(camera_id: str) -> dict[str, object]:
+    _require_ready()
+    assert state.stream_manager is not None
+    try:
+        st = await state.stream_manager.stop_stream(camera_id)
+        return st.to_stats()
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.post("/streams/{camera_id}/restart")
+async def restart_stream(camera_id: str) -> dict[str, object]:
+    _require_ready()
+    assert state.stream_manager is not None
+    try:
+        st = await state.stream_manager.restart_stream(camera_id)
+        return st.to_stats()
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.get("/streams/{camera_id}/stats")
+def get_stream_stats(camera_id: str) -> dict[str, object]:
+    _require_ready()
+    assert state.stream_manager is not None
+    try:
+        return state.stream_manager.get_stats(camera_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+
+
+@app.delete("/streams/{camera_id}")
+async def delete_stream(camera_id: str) -> dict[str, str]:
+    _require_ready()
+    assert state.stream_manager is not None
+    await state.stream_manager.remove_stream(camera_id)
+    return {"deleted": camera_id}
+
+
+@app.websocket("/ws/stream/{camera_id}")
+async def ws_camera_stream(websocket: WebSocket, camera_id: str) -> None:
+    if not state.ready or state.stream_manager is None:
+        await websocket.close(code=1013, reason="Inference engine not ready")
+        return
+    if state.active_ws_connections >= settings.max_ws_connections:
+        await websocket.close(code=1013, reason="WebSocket connection limit reached")
+        return
+
+    await websocket.accept()
+    state.active_ws_connections += 1
+    frame_seq = 0
+    try:
+        while True:
+            jpeg_bytes = await websocket.receive_bytes()
+            frame_seq += 1
+            try:
+                payload = await state.stream_manager.process_ws_frame(
+                    camera_id=camera_id, jpeg_bytes=jpeg_bytes, frame_seq=frame_seq
+                )
+            except ValueError as exc:
+                await websocket.send_json({"error": str(exc), "frame_seq": frame_seq})
+                continue
+            await websocket.send_json(payload)
+    except WebSocketDisconnect:
+        pass
+    finally:
+        state.active_ws_connections = max(0, state.active_ws_connections - 1)

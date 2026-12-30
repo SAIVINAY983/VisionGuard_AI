@@ -38,7 +38,10 @@ class Settings(BaseSettings):
     video_frame_stride: int = 5
     max_upload_mb: int = 50
     max_queue_size: int = 8
-    worker_threads: int = 1
+    worker_threads: int = 2
+    max_ws_connections: int = 8
+    max_ws_frame_bytes: int = 2 * 1024 * 1024
+    default_stream_fps: float = 4.0
 
     # Kafka
     kafka_enabled: bool = True

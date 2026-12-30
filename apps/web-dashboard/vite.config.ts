@@ -13,6 +13,7 @@ export default defineConfig({
       '/inference': {
         target: process.env.VITE_DEV_INFERENCE_TARGET || 'http://localhost:8001',
         changeOrigin: true,
+        ws: true,
         rewrite: (path) => path.replace(/^\/inference/, ''),
       },
       '/socket.io': {

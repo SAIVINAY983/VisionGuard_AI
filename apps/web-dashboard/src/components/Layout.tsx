@@ -8,6 +8,7 @@ import {
   Cpu,
   LayoutDashboard,
   Menu,
+  Radio,
   ShieldCheck,
   Video,
   X,
@@ -16,6 +17,7 @@ import { useViolationsSocket } from '../hooks/useViolationsSocket';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Operations', icon: LayoutDashboard },
+  { to: '/live-monitoring', label: 'Live Monitoring', icon: Radio },
   { to: '/detect', label: 'Detection Studio', icon: Camera },
   { to: '/video', label: 'Video Analysis', icon: Video },
   { to: '/violations', label: 'Violations', icon: AlertTriangle },

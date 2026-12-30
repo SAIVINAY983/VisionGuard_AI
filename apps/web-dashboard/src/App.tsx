@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { DetectionStudioPage } from './pages/DetectionStudioPage';
 import { LandingPage } from './pages/LandingPage';
+import { LiveMonitoringPage } from './pages/LiveMonitoringPage';
 import { ModelInsightsPage } from './pages/ModelInsightsPage';
 import { OperationsPage } from './pages/OperationsPage';
 import { SystemHealthPage } from './pages/SystemHealthPage';
@@ -27,6 +28,7 @@ export function App() {
           <Route path="/" element={<LandingPage />} />
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<OperationsPage />} />
+            <Route path="/live-monitoring" element={<LiveMonitoringPage />} />
             <Route path="/detect" element={<DetectionStudioPage />} />
             <Route path="/video" element={<VideoAnalysisPage />} />
             <Route path="/violations" element={<ViolationsPage />} />
