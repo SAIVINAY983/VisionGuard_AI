@@ -55,7 +55,12 @@ visionguard-ai/
    - OOP ONNX Runtime + OpenCV inference engine (`ml/inference/onnx_engine.py`)
    - PyTorch CPU (`10.16 FPS` model-only) vs ONNX Runtime CPU (`6.17 FPS` model-only) benchmark (`mean IoU=0.9461`)
    - Unit & real-model integration tests (`8/8` passing) — see [docs/phase2-report.md](docs/phase2-report.md)
-3. **Phase 3: Inference Service & Event-Driven Backend** *(Upcoming)*
+3. **Phase 3: Inference Optimization, FastAPI, NestJS, Kafka & PostgreSQL** *(Implemented; Docker E2E pending Docker Desktop daemon)*
+   - ONNX Runtime CPU optimization (`172.28 ms` → `33.58 ms` e2e, `29.78 FPS` on i5-1240P)
+   - Unified OOP inference interface (`ml/inference/base.py`, `onnx_engine.py`, `pytorch_engine.py`, `factory.py`)
+   - FastAPI inference microservice (`services/inference-service/`) with bounded video queue & `ViolationDetector`
+   - NestJS API Gateway (`services/api-gateway/`) with PostgreSQL migrations, KafkaJS consumer + DLQ, and Socket.IO WebSockets
+   - Docker Compose stack (`infra/docker/docker-compose.yml`) — see [docs/architecture.md](docs/architecture.md) and [docs/api.md](docs/api.md)
 4. **Phase 4: Real-Time Frontend Dashboard & Integration** *(Upcoming)*
 
 ## Setup & Commands

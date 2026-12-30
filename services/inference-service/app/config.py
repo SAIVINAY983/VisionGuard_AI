@@ -1,0 +1,53 @@
+"""Configuration for the VisionGuard AI FastAPI inference service."""
+
+from __future__ import annotations
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    service_name: str = "visionguard-inference-service"
+    service_version: str = "0.3.0"
+    inference_host: str = "0.0.0.0"
+    inference_port: int = 8000
+    log_level: str = "INFO"
+
+    # Model & Inference Engine
+    inference_backend: str = "onnx"
+    onnx_model_path: str = "ml/models/best.onnx"
+    pt_model_path: str = "ml/models/best.pt"
+    onnx_intra_op_threads: int = 6
+    onnx_inter_op_threads: int = 1
+    confidence_threshold: float = 0.25
+    iou_threshold: float = 0.45
+
+    # Violation Detection
+    violation_confidence_threshold: float = 0.35
+    temporal_confirm_frames: int = 2
+    dedup_cooldown_seconds: float = 30.0
+    dedup_iou_threshold: float = 0.35
+    evidence_dir: str = "data/evidence"
+
+    # Video & Queue Backpressure
+    video_frame_stride: int = 5
+    max_upload_mb: int = 50
+    max_queue_size: int = 8
+    worker_threads: int = 1
+
+    # Kafka
+    kafka_enabled: bool = True
+    kafka_brokers: str = "localhost:9092"
+    kafka_topic_detections: str = "visionguard.detections"
+    kafka_topic_violations: str = "visionguard.violations"
+    kafka_topic_system_events: str = "visionguard.system-events"
+    kafka_topic_dead_letter: str = "visionguard.dead-letter"
+    kafka_retries: int = 3
+
+
+settings = Settings()

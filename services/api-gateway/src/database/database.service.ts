@@ -1,0 +1,67 @@
+import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
+
+@Injectable()
+export class DatabaseService implements OnModuleInit, OnModuleDestroy {
+  private readonly logger = new Logger(DatabaseService.name);
+  private readonly pool: Pool;
+
+  constructor() {
+    const connectionString =
+      process.env.DATABASE_URL ||
+      'postgresql://visionguard:visionguard@localhost:5432/visionguard';
+    this.pool = new Pool({
+      connectionString,
+      max: 10,
+      idleTimeoutMillis: 30000,
+    });
+  }
+
+  async onModuleInit(): Promise<void> {
+    await this.runMigrations();
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    await this.pool.end();
+  }
+
+  async runMigrations(): Promise<void> {
+    const migrationPath = join(process.cwd(), 'migrations', '001_init.sql');
+    const sql = readFileSync(migrationPath, 'utf-8');
+    await this.pool.query(sql);
+    this.logger.log('PostgreSQL migrations applied successfully');
+  }
+
+  async query<T extends QueryResultRow = any>(
+    text: string,
+    params?: any[],
+  ): Promise<QueryResult<T>> {
+    return this.pool.query<T>(text, params);
+  }
+
+  async withTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const res = await fn(client);
+      await client.query('COMMIT');
+      return res;
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  async healthCheck(): Promise<boolean> {
+    try {
+      await this.pool.query('SELECT 1');
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}

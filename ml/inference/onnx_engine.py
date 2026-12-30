@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional, Sequence
 
@@ -11,42 +10,12 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 
-DEFAULT_CLASS_NAMES: tuple[str, ...] = (
-    "helmet",
-    "gloves",
-    "vest",
-    "boots",
-    "goggles",
-    "Person",
-    "no_helmet",
-    "no_goggle",
-    "no_gloves",
-    "no_boots",
-    "forklift",
-    "no_vest",
+from ml.inference.base import (
+    DEFAULT_CLASS_NAMES,
+    BasePPEInferenceEngine,
+    Detection,
+    InferenceResult,
 )
-
-
-@dataclass(frozen=True)
-class Detection:
-    """Single object detection in original image pixel coordinates."""
-
-    class_id: int
-    class_name: str
-    confidence: float
-    bbox_xyxy: tuple[float, float, float, float]
-
-
-@dataclass(frozen=True)
-class InferenceResult:
-    """Inference output with stage-level latency breakdown."""
-
-    detections: list[Detection]
-    preprocess_ms: float
-    inference_ms: float
-    postprocess_ms: float
-    total_ms: float
-    image_shape: tuple[int, int]
 
 
 def letterbox(
@@ -54,13 +23,7 @@ def letterbox(
     new_shape: tuple[int, int] = (640, 640),
     color: tuple[int, int, int] = (114, 114, 114),
 ) -> tuple[np.ndarray, float, tuple[float, float]]:
-    """Resize image with unchanged aspect ratio using padding (Ultralytics style).
-
-    Returns:
-        padded_image: Resized and padded BGR image of shape (new_h, new_w, 3).
-        ratio: Uniform scale ratio applied to original width and height.
-        pad: (dw, dh) half-padding offsets on left and top edges.
-    """
+    """Resize image with unchanged aspect ratio using padding (Ultralytics style)."""
     orig_h, orig_w = image.shape[:2]
     target_h, target_w = new_shape
 
@@ -110,8 +73,10 @@ def restore_boxes(
     return restored
 
 
-class PPEInferenceEngine:
-    """CPU-compatible ONNX Runtime inference engine for VisionGuard AI."""
+class PPEInferenceEngine(BasePPEInferenceEngine):
+    """CPU-optimized ONNX Runtime inference engine for VisionGuard AI."""
+
+    backend_name = "onnx"
 
     def __init__(
         self,
@@ -121,18 +86,31 @@ class PPEInferenceEngine:
         input_size: tuple[int, int] = (640, 640),
         class_names: Sequence[str] = DEFAULT_CLASS_NAMES,
         providers: Optional[Sequence[str]] = None,
+        intra_op_num_threads: int = 6,
+        inter_op_num_threads: int = 1,
+        execution_mode: str = "sequential",
     ) -> None:
-        self.model_path = Path(model_path)
-        if not self.model_path.exists():
-            raise FileNotFoundError(f"ONNX model not found: {self.model_path}")
-
-        self.conf_threshold = float(conf_threshold)
-        self.iou_threshold = float(iou_threshold)
-        self.input_size = (int(input_size[0]), int(input_size[1]))
-        self.class_names = tuple(class_names)
+        super().__init__(
+            model_path=model_path,
+            conf_threshold=conf_threshold,
+            iou_threshold=iou_threshold,
+            input_size=input_size,
+            class_names=class_names,
+        )
+        self.intra_op_num_threads = int(intra_op_num_threads)
+        self.inter_op_num_threads = int(inter_op_num_threads)
+        self.execution_mode = execution_mode
 
         sess_opts = ort.SessionOptions()
         sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        sess_opts.intra_op_num_threads = self.intra_op_num_threads
+        sess_opts.inter_op_num_threads = self.inter_op_num_threads
+        sess_opts.execution_mode = (
+            ort.ExecutionMode.ORT_PARALLEL
+            if execution_mode == "parallel"
+            else ort.ExecutionMode.ORT_SEQUENTIAL
+        )
+
         active_providers = list(providers) if providers else ["CPUExecutionProvider"]
         self.session = ort.InferenceSession(
             str(self.model_path), sess_options=sess_opts, providers=active_providers
@@ -156,9 +134,13 @@ class PPEInferenceEngine:
         ratio: float,
         pad: tuple[float, float],
         orig_shape: tuple[int, int],
+        conf_threshold: Optional[float] = None,
+        iou_threshold: Optional[float] = None,
     ) -> list[Detection]:
         """Decode Ultralytics YOLO ONNX output, filter by confidence, apply NMS, restore coords."""
-        # Expected shape: (1, 4 + num_classes, num_anchors) -> transpose to (num_anchors, 4 + C)
+        conf_thr = self.conf_threshold if conf_threshold is None else float(conf_threshold)
+        iou_thr = self.iou_threshold if iou_threshold is None else float(iou_threshold)
+
         preds = np.squeeze(raw_output, axis=0)
         if preds.ndim != 2:
             raise ValueError(f"Unexpected ONNX output shape: {raw_output.shape}")
@@ -174,7 +156,7 @@ class PPEInferenceEngine:
         class_ids = np.argmax(class_scores, axis=1)
         confidences = class_scores[np.arange(len(class_scores)), class_ids]
 
-        mask = confidences >= self.conf_threshold
+        mask = confidences >= conf_thr
         if not np.any(mask):
             return []
 
@@ -182,7 +164,6 @@ class PPEInferenceEngine:
         confidences = confidences[mask]
         class_ids = class_ids[mask]
 
-        # Convert [cx, cy, w, h] -> [x1, y1, x2, y2] and [x1, y1, w, h] for cv2.dnn.NMSBoxes
         x1 = boxes_cxcywh[:, 0] - boxes_cxcywh[:, 2] / 2.0
         y1 = boxes_cxcywh[:, 1] - boxes_cxcywh[:, 3] / 2.0
         w = boxes_cxcywh[:, 2]
@@ -192,8 +173,8 @@ class PPEInferenceEngine:
         indices = cv2.dnn.NMSBoxes(
             nms_boxes,
             confidences.tolist(),
-            self.conf_threshold,
-            self.iou_threshold,
+            conf_thr,
+            iou_thr,
         )
         if len(indices) == 0:
             return []
@@ -230,7 +211,12 @@ class PPEInferenceEngine:
         outputs = self.session.run(self.output_names, {self.input_name: input_tensor})
         return outputs[0]
 
-    def predict_image(self, image: str | Path | np.ndarray) -> InferenceResult:
+    def predict_image(
+        self,
+        image: str | Path | np.ndarray,
+        conf_threshold: Optional[float] = None,
+        iou_threshold: Optional[float] = None,
+    ) -> InferenceResult:
         """Run full end-to-end inference on an image path or BGR numpy array."""
         t0 = time.perf_counter()
         if isinstance(image, (str, Path)):
@@ -249,7 +235,14 @@ class PPEInferenceEngine:
         raw_out = self.infer_raw(tensor)
         t_inf_end = time.perf_counter()
 
-        detections = self.postprocess(raw_out, ratio, pad, orig_shape)
+        detections = self.postprocess(
+            raw_out,
+            ratio,
+            pad,
+            orig_shape,
+            conf_threshold=conf_threshold,
+            iou_threshold=iou_threshold,
+        )
         t_post_end = time.perf_counter()
 
         return InferenceResult(
@@ -260,67 +253,3 @@ class PPEInferenceEngine:
             total_ms=(t_post_end - t0) * 1000.0,
             image_shape=orig_shape,
         )
-
-    def predict_video(
-        self,
-        video_path: str | Path,
-        output_path: Optional[str | Path] = None,
-        max_frames: Optional[int] = None,
-    ) -> list[InferenceResult]:
-        """Run frame-by-frame inference on a video file, optionally writing annotated output."""
-        cap = cv2.VideoCapture(str(video_path))
-        if not cap.isOpened():
-            raise RuntimeError(f"Failed to open video: {video_path}")
-
-        writer: Optional[cv2.VideoWriter] = None
-        if output_path is not None:
-            fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
-            width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-            height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-            fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-            writer = cv2.VideoWriter(str(output_path), fourcc, fps, (width, height))
-
-        results: list[InferenceResult] = []
-        frame_idx = 0
-        try:
-            while True:
-                if max_frames is not None and frame_idx >= max_frames:
-                    break
-                ok, frame = cap.read()
-                if not ok:
-                    break
-                res = self.predict_image(frame)
-                results.append(res)
-                if writer is not None:
-                    annotated = self.draw_detections(frame, res.detections)
-                    writer.write(annotated)
-                frame_idx += 1
-        finally:
-            cap.release()
-            if writer is not None:
-                writer.release()
-        return results
-
-    @staticmethod
-    def draw_detections(
-        bgr_image: np.ndarray, detections: Sequence[Detection]
-    ) -> np.ndarray:
-        """Render bounding boxes and labels onto a copy of a BGR image."""
-        canvas = bgr_image.copy()
-        for det in detections:
-            x1, y1, x2, y2 = (int(round(v)) for v in det.bbox_xyxy)
-            is_violation = det.class_name.startswith("no_")
-            color = (0, 0, 255) if is_violation else (46, 204, 113)
-            cv2.rectangle(canvas, (x1, y1), (x2, y2), color, 2)
-            label = f"{det.class_name} {det.confidence:.2f}"
-            cv2.putText(
-                canvas,
-                label,
-                (x1, max(y1 - 6, 12)),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                0.5,
-                color,
-                1,
-                cv2.LINE_AA,
-            )
-        return canvas

@@ -1,0 +1,361 @@
+"""FastAPI inference microservice for VisionGuard AI."""
+
+from __future__ import annotations
+
+import asyncio
+import base64
+import json
+import logging
+import sys
+import tempfile
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Optional
+from uuid import uuid4
+
+import cv2
+import numpy as np
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
+
+# Ensure repo root and service dir are importable
+SERVICE_DIR = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[3]
+for p in (str(REPO_ROOT), str(SERVICE_DIR)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+
+from ml.inference.base import BasePPEInferenceEngine
+from ml.inference.factory import create_inference_engine
+from app.config import settings
+from app.job_manager import InferenceMetricsTracker, VideoJobManager
+from app.kafka_producer import VisionGuardKafkaProducer
+from app.schemas import (
+    BoundingBox,
+    DetectionDTO,
+    DetectionEventV1,
+    ImagePredictionResponse,
+    JobStatusResponse,
+    SystemEventV1,
+    VideoJobAcceptedResponse,
+    ViolationEventV1,
+    ViolationRecordDTO,
+)
+from app.violation_detector import ViolationDetector
+
+logging.basicConfig(
+    level=getattr(logging, settings.log_level.upper(), logging.INFO),
+    format='{"time":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":%(message)s}',
+)
+logger = logging.getLogger("visionguard.api")
+
+ALLOWED_IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+ALLOWED_VIDEO_EXTS = {".mp4", ".avi", ".mov", ".mkv"}
+
+
+class _AppState:
+    engine: Optional[BasePPEInferenceEngine] = None
+    violation_detector: Optional[ViolationDetector] = None
+    kafka_producer: Optional[VisionGuardKafkaProducer] = None
+    job_manager: Optional[VideoJobManager] = None
+    metrics: InferenceMetricsTracker = InferenceMetricsTracker()
+    ready: bool = False
+
+
+state = _AppState()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    logger.info(json.dumps("Initializing VisionGuard inference service"))
+    state.engine = create_inference_engine(
+        backend=settings.inference_backend,
+        model_path=(
+            settings.onnx_model_path
+            if settings.inference_backend == "onnx"
+            else settings.pt_model_path
+        ),
+        conf_threshold=settings.confidence_threshold,
+        iou_threshold=settings.iou_threshold,
+        intra_op_num_threads=settings.onnx_intra_op_threads,
+        inter_op_num_threads=settings.onnx_inter_op_threads,
+    )
+    # Warm up session once at startup
+    dummy = np.zeros((640, 640, 3), dtype=np.uint8)
+    state.engine.predict_image(dummy)
+
+    state.violation_detector = ViolationDetector(
+        confidence_threshold=settings.violation_confidence_threshold,
+        temporal_confirm_frames=settings.temporal_confirm_frames,
+        cooldown_seconds=settings.dedup_cooldown_seconds,
+        dedup_iou_threshold=settings.dedup_iou_threshold,
+        evidence_dir=settings.evidence_dir,
+    )
+    state.kafka_producer = VisionGuardKafkaProducer(
+        brokers=settings.kafka_brokers,
+        enabled=settings.kafka_enabled,
+        retries=settings.kafka_retries,
+        dead_letter_topic=settings.kafka_topic_dead_letter,
+    )
+    state.job_manager = VideoJobManager(
+        engine=state.engine,
+        violation_detector=state.violation_detector,
+        kafka_producer=state.kafka_producer,
+        settings=settings,
+        metrics=state.metrics,
+    )
+    await state.job_manager.start()
+    state.ready = True
+
+    state.kafka_producer.publish(
+        settings.kafka_topic_system_events,
+        settings.service_name,
+        SystemEventV1(
+            event_type="service.started",
+            service=settings.service_name,
+            status="READY",
+            details={"backend": state.engine.backend_name},
+        ),
+    )
+
+    try:
+        yield
+    finally:
+        state.ready = False
+        if state.job_manager is not None:
+            await state.job_manager.stop()
+        if state.kafka_producer is not None:
+            state.kafka_producer.flush_and_close()
+        logger.info(json.dumps("VisionGuard inference service shut down cleanly"))
+
+
+app = FastAPI(
+    title="VisionGuard AI Inference Service",
+    version=settings.service_version,
+    lifespan=lifespan,
+)
+
+
+def _require_ready() -> None:
+    if not state.ready or state.engine is None or state.violation_detector is None:
+        raise HTTPException(status_code=503, detail="Inference engine is not ready")
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok", "service": settings.service_name}
+
+
+@app.get("/ready")
+def ready() -> dict[str, object]:
+    if not state.ready or state.engine is None:
+        raise HTTPException(status_code=503, detail="Model not loaded")
+    return {"ready": True, "backend": state.engine.backend_name}
+
+
+@app.get("/model/info")
+def model_info() -> dict[str, object]:
+    _require_ready()
+    assert state.engine is not None
+    return state.engine.model_info()
+
+
+@app.get("/metrics")
+def metrics() -> dict[str, object]:
+    q_depth = state.job_manager.queue.qsize() if state.job_manager else 0
+    snap = state.metrics.snapshot(q_depth, settings.max_queue_size)
+    if state.kafka_producer:
+        snap["kafka_published"] = state.kafka_producer.published_count
+        snap["kafka_failed"] = state.kafka_producer.failed_count
+    return snap
+
+
+@app.post("/predict/image", response_model=ImagePredictionResponse)
+async def predict_image(
+    file: UploadFile = File(...),
+    source_id: str = Form("camera-upload"),
+    conf_threshold: Optional[float] = Query(None, ge=0.05, le=0.95),
+    iou_threshold: Optional[float] = Query(None, ge=0.1, le=0.95),
+    include_annotated: bool = Query(False),
+) -> ImagePredictionResponse:
+    _require_ready()
+    assert state.engine is not None and state.violation_detector is not None
+
+    ext = Path(file.filename or "upload.jpg").suffix.lower()
+    if ext not in ALLOWED_IMAGE_EXTS:
+        raise HTTPException(status_code=400, detail=f"Unsupported image type: {ext}")
+
+    raw_bytes = await file.read()
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    if len(raw_bytes) > max_bytes:
+        raise HTTPException(status_code=413, detail="Uploaded image exceeds size limit")
+
+    arr = np.frombuffer(raw_bytes, dtype=np.uint8)
+    bgr = cv2.imdecode(arr, cv2.IMREAD_COLOR)
+    if bgr is None:
+        raise HTTPException(status_code=400, detail="Invalid or corrupt image file")
+
+    job_id = str(uuid4())
+    loop = asyncio.get_running_loop()
+    res = await loop.run_in_executor(
+        None,
+        lambda: state.engine.predict_image(
+            bgr, conf_threshold=conf_threshold, iou_threshold=iou_threshold
+        ),
+    )
+
+    det_dtos = [
+        DetectionDTO(
+            class_id=d.class_id,
+            class_name=d.class_name,
+            confidence=round(d.confidence, 4),
+            bbox=BoundingBox(
+                x1=round(d.bbox_xyxy[0], 2),
+                y1=round(d.bbox_xyxy[1], 2),
+                x2=round(d.bbox_xyxy[2], 2),
+                y2=round(d.bbox_xyxy[3], 2),
+            ),
+        )
+        for d in res.detections
+    ]
+
+    alerts = state.violation_detector.evaluate_frame(
+        source_id=source_id,
+        detections=res.detections,
+        frame_index=0,
+        job_id=job_id,
+        frame_bgr=bgr,
+        is_single_image=True,
+    )
+    viol_dtos = [
+        ViolationRecordDTO(
+            event_id=a.event_id,
+            source_id=a.source_id,
+            job_id=a.job_id,
+            violation_class=a.violation_class,
+            confidence=round(a.confidence, 4),
+            bbox=BoundingBox(
+                x1=round(a.bbox_xyxy[0], 2),
+                y1=round(a.bbox_xyxy[1], 2),
+                x2=round(a.bbox_xyxy[2], 2),
+                y2=round(a.bbox_xyxy[3], 2),
+            ),
+            frame_index=a.frame_index,
+            evidence_image_path=a.evidence_image_path,
+            timestamp=a.timestamp,
+        )
+        for a in alerts
+    ]
+
+    if state.kafka_producer is not None:
+        state.kafka_producer.publish(
+            settings.kafka_topic_detections,
+            source_id,
+            DetectionEventV1(
+                source_id=source_id,
+                job_id=job_id,
+                frame_index=0,
+                backend=state.engine.backend_name,
+                inference_ms=round(res.inference_ms, 3),
+                total_ms=round(res.total_ms, 3),
+                detection_count=len(det_dtos),
+                detections=det_dtos,
+            ),
+        )
+        for v in viol_dtos:
+            state.kafka_producer.publish(
+                settings.kafka_topic_violations,
+                v.source_id,
+                ViolationEventV1(
+                    event_id=v.event_id,
+                    timestamp=v.timestamp,
+                    source_id=v.source_id,
+                    job_id=v.job_id,
+                    violation_class=v.violation_class,
+                    confidence=v.confidence,
+                    bbox=v.bbox,
+                    frame_index=v.frame_index,
+                    evidence_image_path=v.evidence_image_path,
+                ),
+            )
+
+    state.metrics.record(res.total_ms, len(det_dtos), len(viol_dtos), is_video=False)
+
+    annotated_b64: Optional[str] = None
+    if include_annotated:
+        annotated = state.engine.draw_detections(bgr, res.detections)
+        ok, buf = cv2.imencode(".jpg", annotated)
+        if ok:
+            annotated_b64 = base64.b64encode(buf.tobytes()).decode("ascii")
+
+    return ImagePredictionResponse(
+        job_id=job_id,
+        source_id=source_id,
+        backend=state.engine.backend_name,
+        image_shape=res.image_shape,
+        preprocess_ms=round(res.preprocess_ms, 3),
+        inference_ms=round(res.inference_ms, 3),
+        postprocess_ms=round(res.postprocess_ms, 3),
+        total_ms=round(res.total_ms, 3),
+        detections=det_dtos,
+        violations_triggered=viol_dtos,
+        annotated_image_base64=annotated_b64,
+    )
+
+
+@app.post("/predict/video", response_model=VideoJobAcceptedResponse, status_code=202)
+async def predict_video(
+    file: UploadFile = File(...),
+    source_id: str = Form("video-upload"),
+    frame_stride: Optional[int] = Query(None, ge=1, le=60),
+    conf_threshold: Optional[float] = Query(None, ge=0.05, le=0.95),
+    iou_threshold: Optional[float] = Query(None, ge=0.1, le=0.95),
+) -> VideoJobAcceptedResponse:
+    _require_ready()
+    assert state.job_manager is not None
+
+    ext = Path(file.filename or "upload.mp4").suffix.lower()
+    if ext not in ALLOWED_VIDEO_EXTS:
+        raise HTTPException(status_code=400, detail=f"Unsupported video type: {ext}")
+
+    raw_bytes = await file.read()
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    if len(raw_bytes) > max_bytes:
+        raise HTTPException(status_code=413, detail="Uploaded video exceeds size limit")
+
+    tmp_file = tempfile.NamedTemporaryFile(delete=False, suffix=ext, prefix="vg_vid_")
+    tmp_path = Path(tmp_file.name)
+    try:
+        tmp_file.write(raw_bytes)
+        tmp_file.close()
+        rec = state.job_manager.submit_job(
+            source_id=source_id,
+            video_path=tmp_path,
+            frame_stride=frame_stride or settings.video_frame_stride,
+            conf_threshold=conf_threshold or settings.confidence_threshold,
+            iou_threshold=iou_threshold or settings.iou_threshold,
+        )
+    except asyncio.QueueFull:
+        tmp_path.unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=429, detail="Video processing queue is full; try again later"
+        )
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+    return VideoJobAcceptedResponse(
+        job_id=rec.job_id,
+        source_id=rec.source_id,
+        frame_stride=rec.frame_stride,
+        queue_depth=state.job_manager.queue.qsize(),
+    )
+
+
+@app.get("/jobs/{job_id}", response_model=JobStatusResponse)
+def get_job_status(job_id: str) -> JobStatusResponse:
+    _require_ready()
+    assert state.job_manager is not None
+    rec = state.job_manager.jobs.get(job_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
+    return rec.to_response()
