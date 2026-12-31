@@ -100,6 +100,10 @@ class ModelManager:
             candidate = self._resolve_model_file(entry[path_key])
             if candidate.exists():
                 return candidate
+            raise FileNotFoundError(
+                f"Model '{model_id}' ({path_key}) is not available in this deployment. "
+                f"Only downloaded profiles can be activated."
+            )
         # Fallback to configured default path if manifest entry missing
         fallback = Path(
             self.settings.onnx_model_path

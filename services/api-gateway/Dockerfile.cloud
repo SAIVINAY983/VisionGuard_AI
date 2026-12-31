@@ -1,0 +1,33 @@
+# VisionGuard AI — Slim Cloud NestJS API Gateway (Render Free 512 MB friendly)
+# Keeps local services/api-gateway/Dockerfile completely unchanged.
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY services/api-gateway/package*.json ./
+RUN npm install
+COPY services/api-gateway/tsconfig.json ./
+COPY services/api-gateway/src ./src
+RUN npm run build
+
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+ENV MALLOC_ARENA_MAX=2
+ENV NODE_OPTIONS="--max-old-space-size=384"
+
+COPY services/api-gateway/package*.json ./
+RUN npm install --omit=dev && npm cache clean --force
+COPY --from=builder /app/dist ./dist
+COPY services/api-gateway/migrations ./migrations
+
+USER node
+
+ENV API_PORT=3001
+ENV PORT=3001
+ENV PG_POOL_MAX=5
+ENV KAFKA_SECURITY_PROTOCOL=SASL_SSL
+ENV KAFKA_SASL_MECHANISM=SCRAM-SHA-256
+ENV KAFKA_SSL_CA_LOCATION=/tmp/aiven-ca.pem
+
+EXPOSE 3001
+
+CMD ["sh", "-c", "if [ -n \"$KAFKA_SSL_CA_BASE64\" ]; then node -e \"require('fs').writeFileSync('/tmp/aiven-ca.pem', Buffer.from(process.env.KAFKA_SSL_CA_BASE64, 'base64'))\"; fi; exec node dist/main.js"]

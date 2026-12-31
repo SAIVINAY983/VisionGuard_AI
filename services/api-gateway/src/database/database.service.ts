@@ -15,7 +15,7 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       'postgresql://visionguard:visionguard@localhost:5432/visionguard';
     this.pool = new Pool({
       connectionString,
-      max: 10,
+      max: Number(process.env.PG_POOL_MAX || 10),
       idleTimeoutMillis: 30000,
     });
   }
