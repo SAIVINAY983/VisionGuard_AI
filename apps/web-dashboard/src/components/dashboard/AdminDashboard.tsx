@@ -45,6 +45,7 @@ export function AdminDashboard() {
     queryFn: async () => (await gatewayApi.get('/audit-logs', { params: { limit: 6 } })).data,
   });
 
+  const inf = telemetryQ.data?.inference;
   const cameras: any[] = Array.isArray(camerasQ.data) ? camerasQ.data : [];
   const activeCameras = cameras.filter((c) => c.connection_status === 'RUNNING' || c.enabled).length;
   const users: any[] = Array.isArray(usersQ.data) ? usersQ.data : [];
@@ -137,13 +138,13 @@ export function AdminDashboard() {
               >
                 <div className="vg-mono text-[10px] uppercase text-[#A0A8B4]">Process CPU</div>
                 <div className="vg-mono mt-1 text-lg font-semibold text-[#F1F3F5]">
-                  {telemetryQ.data?.process_cpu_percent !== undefined
-                    ? `${telemetryQ.data.process_cpu_percent}%`
+                  {inf?.process_cpu_percent !== undefined
+                    ? `${inf.process_cpu_percent}%`
                     : 'Unavailable'}
                 </div>
-                {telemetryQ.data?.system_cpu_percent !== undefined && (
+                {inf?.system_cpu_percent !== undefined && (
                   <div className="vg-mono text-[9px] text-[#6B7685]">
-                    Container host: {telemetryQ.data.system_cpu_percent}%
+                    Container host: {inf.system_cpu_percent}%
                   </div>
                 )}
               </div>
@@ -153,13 +154,13 @@ export function AdminDashboard() {
               >
                 <div className="vg-mono text-[10px] uppercase text-[#A0A8B4]">Process RSS</div>
                 <div className="vg-mono mt-1 text-lg font-semibold text-[#F1F3F5]">
-                  {telemetryQ.data?.process_memory_mb !== undefined
-                    ? `${telemetryQ.data.process_memory_mb} MB`
+                  {inf?.process_memory_mb !== undefined
+                    ? `${inf.process_memory_mb} MB`
                     : 'Unavailable'}
                 </div>
-                {telemetryQ.data?.system_memory_used_percent !== undefined && (
+                {inf?.system_memory_used_percent !== undefined && (
                   <div className="vg-mono text-[9px] text-[#6B7685]">
-                    System RAM: {telemetryQ.data.system_memory_used_percent}%
+                    System RAM: {inf.system_memory_used_percent}%
                   </div>
                 )}
               </div>
@@ -169,8 +170,8 @@ export function AdminDashboard() {
               >
                 <div className="vg-mono text-[10px] uppercase text-[#A0A8B4]">Service Uptime</div>
                 <div className="vg-mono mt-1 text-lg font-semibold text-[#F1F3F5]">
-                  {telemetryQ.data?.uptime_seconds !== undefined
-                    ? `${Math.floor(telemetryQ.data.uptime_seconds / 60)}m ${Math.floor(telemetryQ.data.uptime_seconds % 60)}s`
+                  {inf?.uptime_seconds !== undefined
+                    ? `${Math.floor(inf.uptime_seconds / 60)}m ${Math.floor(inf.uptime_seconds % 60)}s`
                     : 'Unavailable'}
                 </div>
               </div>
@@ -180,7 +181,7 @@ export function AdminDashboard() {
               >
                 <div className="vg-mono text-[10px] uppercase text-[#A0A8B4]">Active Tracks</div>
                 <div className="vg-mono mt-1 text-lg font-semibold text-[#F1F3F5]">
-                  {telemetryQ.data?.total_active_tracks ?? '—'}
+                  {inf?.total_active_tracks ?? '—'}
                 </div>
               </div>
               <div className="border border-[#283340] bg-[#080B10] p-3">

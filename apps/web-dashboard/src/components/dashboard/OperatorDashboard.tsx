@@ -37,7 +37,9 @@ export function OperatorDashboard() {
   });
 
   const cameras: any[] = Array.isArray(camerasQ.data) ? camerasQ.data : [];
-  const streams: any[] = Array.isArray(telemetryQ.data?.streams) ? telemetryQ.data.streams : [];
+  const streams: any[] = Array.isArray(telemetryQ.data?.inference?.streams)
+    ? telemetryQ.data.inference.streams
+    : [];
   const events = eventsQ.data?.data || [];
 
   const totalDropped = streams.reduce((sum, s) => sum + (s.dropped_frames || 0), 0);
