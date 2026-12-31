@@ -1,0 +1,47 @@
+# VisionGuard AI — Slim Cloud Inference Service (ONNX-only, <=512 MB friendly)
+# Keeps local services/inference-service/Dockerfile completely unchanged.
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# OpenCV runtime dependencies (minimal)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglib2.0-0 libgl1 libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY services/inference-service/requirements.txt /app/services/inference-service/requirements.txt
+RUN pip install --no-cache-dir -r /app/services/inference-service/requirements.txt
+
+# Copy shared ML inference engine, manifest, acquisition script, and FastAPI service
+COPY ml/inference /app/ml/inference
+COPY ml/models/manifest.json /app/ml/models/manifest.json
+COPY ml/scripts/acquire_models.py /app/ml/scripts/acquire_models.py
+COPY services/inference-service/app /app/services/inference-service/app
+
+# Acquire ONLY the pinned V2 Balanced ONNX model from Hugging Face Hub with SHA-256 verification
+# (Zero .pt checkpoints downloaded; ~10.1 MB total)
+RUN python /app/ml/scripts/acquire_models.py --from-hf --models v2_yolo11n_60ep --target-dir /app/ml/models
+
+ENV PYTHONPATH=/app
+ENV PYTHONUNBUFFERED=1
+ENV MALLOC_ARENA_MAX=2
+ENV INFERENCE_HOST=0.0.0.0
+ENV INFERENCE_PORT=8000
+ENV PORT=8000
+ENV INFERENCE_BACKEND=onnx
+ENV DEFAULT_MODEL_PROFILE=balanced
+ENV MODEL_MANIFEST_PATH=/app/ml/models/manifest.json
+ENV ONNX_MODEL_PATH=/app/ml/models/best.onnx
+ENV ONNX_INTRA_OP_THREADS=2
+ENV ONNX_INTER_OP_THREADS=1
+ENV WORKER_THREADS=1
+ENV MAX_QUEUE_SIZE=2
+ENV MAX_WS_CONNECTIONS=2
+ENV EVIDENCE_DIR=/tmp/visionguard-evidence
+ENV KAFKA_SECURITY_PROTOCOL=SASL_SSL
+ENV KAFKA_SASL_MECHANISM=SCRAM-SHA-256
+ENV KAFKA_SSL_CA_LOCATION=/tmp/aiven-ca.pem
+
+EXPOSE 8000
+
+CMD ["sh", "-c", "if [ -n \"$KAFKA_SSL_CA_BASE64\" ]; then python -c \"import base64,os; open('/tmp/aiven-ca.pem','wb').write(base64.b64decode(os.environ['KAFKA_SSL_CA_BASE64']))\"; fi; exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --app-dir /app/services/inference-service"]
