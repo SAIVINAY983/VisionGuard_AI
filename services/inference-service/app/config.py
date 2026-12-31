@@ -31,7 +31,8 @@ class Settings(BaseSettings):
 
     # Security & Evidence Authorization
     jwt_secret: str = "visionguard-local-dev-secret"
-    evidence_auth_required: bool = False
+    evidence_auth_required: bool = True
+    model_auth_required: bool = True
     allow_private_rtsp: bool = True
 
     # Violation Detection

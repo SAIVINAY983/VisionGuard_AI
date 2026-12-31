@@ -76,6 +76,19 @@ visionguard-ai/
    - Configurable single-model profiles (`performance`=`v1`, `balanced`=`v2` default, `accuracy`=`v3`) with atomic warm-up switching, active-job guard (`409`), rollback, and RBAC audit logging
    - Sustained 10-minute `v2_yolo11n_60ep` monitoring test (`2,234` frames, `3.72 FPS`, `0` dropped frames, `46.34 ms` mean latency, `411.5 MB` peak RSS)
    - Isolated recruiter demo mode (`POST /api/demo/reset`), 8-step guided walkthrough, upgraded `ModelInsightsPage` & `LandingPage`, DNS-resolved IPv4/IPv6 SSRF guard, JWT-protected evidence access, and SHA-256 verified `acquire_models.py` — see [docs/phase7-report.md](docs/phase7-report.md)
+9. **Phase 8: Final QA, Security Verification, Clean-Clone & v1.0.0 Release** *(Completed & Verified)*
+   - Verified all 21 frontend routes (`0` console errors), authenticated WebSocket (`WS_AUTH_REQUIRED=true`), direct FastAPI `ADMIN` model-switch authorization (`401`/`403`/`200`), tablet/mobile responsive layouts, and full isolated clean-clone Docker Compose build & startup
+   - See [docs/FINAL_VERIFICATION.md](docs/FINAL_VERIFICATION.md), [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [docs/INTERVIEW_PREPARATION.md](docs/INTERVIEW_PREPARATION.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md), and [RELEASE_NOTES.md](RELEASE_NOTES.md)
+
+## Application Screenshots
+
+| Landing & Active Model | Guided Dashboard | Model Insights (v1/v2/v3) |
+| :---: | :---: | :---: |
+| ![Landing](docs/screenshots/phase7/01_landing.png) | ![Dashboard](docs/screenshots/phase7/03_dashboard_onboarding.png) | ![Model Insights](docs/screenshots/phase7/04_model_insights.png) |
+
+| Detection Studio | Restricted Zones | Annotation Studio |
+| :---: | :---: | :---: |
+| ![Detect](docs/screenshots/phase8/01_detect.png) | ![Zones](docs/screenshots/phase8/05_zones.png) | ![Annotation](docs/screenshots/phase8/06_annotation_studio.png) |
 
 ## Quick Start (Docker Compose & Demo Mode)
 

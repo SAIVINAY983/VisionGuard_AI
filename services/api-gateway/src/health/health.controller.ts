@@ -73,9 +73,13 @@ export class HealthController {
   @Post('models/switch')
   async switchModel(@Body() body: { profile_or_model: string }, @Req() req: any) {
     const infUrl = (process.env.INFERENCE_SERVICE_URL || 'http://localhost:8001').replace(/\/$/, '');
+    const authHeader: string = req.headers['authorization'] || '';
     const resp = await fetch(`${infUrl}/model/switch`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(authHeader ? { Authorization: authHeader } : {}),
+      },
       body: JSON.stringify({ profile_or_model: body?.profile_or_model }),
       signal: AbortSignal.timeout(30000),
     });
@@ -100,8 +104,10 @@ export class HealthController {
   @Post('models/rollback')
   async rollbackModel(@Req() req: any) {
     const infUrl = (process.env.INFERENCE_SERVICE_URL || 'http://localhost:8001').replace(/\/$/, '');
+    const authHeader: string = req.headers['authorization'] || '';
     const resp = await fetch(`${infUrl}/model/rollback`, {
       method: 'POST',
+      headers: authHeader ? { Authorization: authHeader } : undefined,
       signal: AbortSignal.timeout(30000),
     });
     const data = await resp.json().catch(() => ({}));

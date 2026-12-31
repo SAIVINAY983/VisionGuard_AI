@@ -21,7 +21,7 @@ export class ViolationsGateway implements OnGatewayConnection, OnGatewayDisconne
   server!: Server;
 
   handleConnection(client: Socket): void {
-    if ((process.env.WS_AUTH_REQUIRED || 'false').toLowerCase() === 'true') {
+    if ((process.env.WS_AUTH_REQUIRED || 'true').toLowerCase() === 'true') {
       const token =
         (client.handshake.auth?.token as string) ||
         (client.handshake.headers?.authorization || '').replace(/^Bearer\s+/i, '');

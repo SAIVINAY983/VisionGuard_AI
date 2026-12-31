@@ -197,8 +197,38 @@ class ModelSwitchRequest(BaseModel):
     profile_or_model: str = Field(..., min_length=1, max_length=64)
 
 
+def _verify_hs256_jwt(token: str, secret: str) -> dict[str, object]:
+    try:
+        header_b64, payload_b64, sig_b64 = token.split(".")
+        signing_input = f"{header_b64}.{payload_b64}".encode("utf-8")
+        expected_sig = hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
+        expected_b64 = base64.urlsafe_b64encode(expected_sig).rstrip(b"=").decode("ascii")
+        if not hmac.compare_digest(sig_b64, expected_b64):
+            raise ValueError("Invalid signature")
+        padded = payload_b64 + "=" * (-len(payload_b64) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
+        if "exp" in payload and time.time() > float(payload["exp"]):
+            raise ValueError("Token expired")
+        return payload
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail="Invalid or expired token") from exc
+
+
+def require_admin_jwt(authorization: Optional[str] = Header(None)) -> None:
+    if not settings.model_auth_required:
+        return
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Admin Bearer token required")
+    payload = _verify_hs256_jwt(authorization[7:].strip(), settings.jwt_secret)
+    if payload.get("role") != "ADMIN":
+        raise HTTPException(status_code=403, detail="Requires ADMIN role")
+
+
 @app.post("/model/switch")
-async def switch_model(req: ModelSwitchRequest) -> dict[str, object]:
+async def switch_model(
+    req: ModelSwitchRequest,
+    _auth: None = Depends(require_admin_jwt),
+) -> dict[str, object]:
     _require_ready()
     assert state.model_manager is not None
     try:
@@ -212,7 +242,7 @@ async def switch_model(req: ModelSwitchRequest) -> dict[str, object]:
 
 
 @app.post("/model/rollback")
-async def rollback_model() -> dict[str, object]:
+async def rollback_model(_auth: None = Depends(require_admin_jwt)) -> dict[str, object]:
     _require_ready()
     assert state.model_manager is not None
     try:
@@ -425,29 +455,12 @@ def get_job_status(job_id: str) -> JobStatusResponse:
     return rec.to_response()
 
 
-def _verify_hs256_jwt(token: str, secret: str) -> dict[str, object]:
-    try:
-        header_b64, payload_b64, sig_b64 = token.split(".")
-        signing_input = f"{header_b64}.{payload_b64}".encode("utf-8")
-        expected_sig = hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
-        expected_b64 = base64.urlsafe_b64encode(expected_sig).rstrip(b"=").decode("ascii")
-        if not hmac.compare_digest(sig_b64, expected_b64):
-            raise ValueError("Invalid signature")
-        padded = payload_b64 + "=" * (-len(payload_b64) % 4)
-        payload = json.loads(base64.urlsafe_b64decode(padded).decode("utf-8"))
-        if "exp" in payload and time.time() > float(payload["exp"]):
-            raise ValueError("Token expired")
-        return payload
-    except Exception as exc:
-        raise HTTPException(status_code=401, detail="Invalid or expired evidence token") from exc
-
-
 def require_evidence_auth(
     authorization: Optional[str] = Header(None),
     token: Optional[str] = Query(None),
-) -> None:
+) -> dict[str, object]:
     if not settings.evidence_auth_required:
-        return
+        return {}
     raw_token = ""
     if authorization and authorization.startswith("Bearer "):
         raw_token = authorization[7:].strip()
@@ -455,7 +468,19 @@ def require_evidence_auth(
         raw_token = token.strip()
     if not raw_token:
         raise HTTPException(status_code=401, detail="Evidence access requires authentication")
-    _verify_hs256_jwt(raw_token, settings.jwt_secret)
+    return _verify_hs256_jwt(raw_token, settings.jwt_secret)
+
+
+def require_cleanup_auth(
+    authorization: Optional[str] = Header(None),
+) -> None:
+    if not settings.evidence_auth_required:
+        return
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Evidence cleanup requires authentication")
+    payload = _verify_hs256_jwt(authorization[7:].strip(), settings.jwt_secret)
+    if payload.get("role") not in {"ADMIN", "SAFETY_OFFICER"}:
+        raise HTTPException(status_code=403, detail="Requires ADMIN or SAFETY_OFFICER role")
 
 
 @app.get("/evidence/{filename}")
@@ -484,7 +509,7 @@ def get_camera_heatmap(camera_id: str) -> dict[str, object]:
 
 
 @app.post("/evidence/cleanup")
-def run_evidence_cleanup(_auth: None = Depends(require_evidence_auth)) -> dict[str, int]:
+def run_evidence_cleanup(_auth: None = Depends(require_cleanup_auth)) -> dict[str, int]:
     _require_ready()
     assert state.stream_manager is not None
     removed = state.stream_manager.evidence_mgr.enforce_retention()

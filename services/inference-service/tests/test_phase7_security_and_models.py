@@ -106,3 +106,31 @@ async def test_model_manager_profiles_switch_busy_guard_and_rollback() -> None:
         rb = await state.model_manager.rollback(state)
         assert rb["rollback"] is True
         assert rb["active_model"] == "v2_yolo11n_60ep"
+
+
+def test_direct_fastapi_model_switch_requires_admin_jwt(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(main_mod.settings, "model_auth_required", True)
+    monkeypatch.setattr(main_mod.settings, "jwt_secret", "test-secret")
+    op_tok = _sign_jwt({"sub": 3, "role": "OPERATOR", "exp": time.time() + 300}, "test-secret")
+    adm_tok = _sign_jwt({"sub": 1, "role": "ADMIN", "exp": time.time() + 300}, "test-secret")
+
+    with TestClient(app) as client:
+        assert client.post("/model/switch", json={"profile_or_model": "performance"}).status_code == 401
+        assert (
+            client.post(
+                "/model/switch",
+                json={"profile_or_model": "performance"},
+                headers={"Authorization": f"Bearer {op_tok}"},
+            ).status_code
+            == 403
+        )
+        r_ok = client.post(
+            "/model/switch",
+            json={"profile_or_model": "performance"},
+            headers={"Authorization": f"Bearer {adm_tok}"},
+        )
+        assert r_ok.status_code == 200
+        assert r_ok.json()["active_model"] == "v1_yolo11n_25ep"
+        r_rb = client.post("/model/rollback", headers={"Authorization": f"Bearer {adm_tok}"})
+        assert r_rb.status_code == 200
+        assert r_rb.json()["active_model"] == "v2_yolo11n_60ep"
