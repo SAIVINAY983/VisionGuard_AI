@@ -28,6 +28,7 @@ export class AuthService implements OnModuleInit {
   }
 
   private async seedDemoUsers(): Promise<void> {
+    await this.db.ensureMigrated();
     if ((process.env.SEED_DEMO_USERS || 'true').toLowerCase() !== 'true') {
       return;
     }

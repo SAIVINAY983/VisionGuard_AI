@@ -7,6 +7,7 @@ import { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(DatabaseService.name);
   private readonly pool: Pool;
+  private migrationPromise: Promise<void> | null = null;
 
   constructor() {
     const connectionString =
@@ -20,7 +21,14 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleInit(): Promise<void> {
-    await this.runMigrations();
+    await this.ensureMigrated();
+  }
+
+  async ensureMigrated(): Promise<void> {
+    if (!this.migrationPromise) {
+      this.migrationPromise = this.runMigrations();
+    }
+    return this.migrationPromise;
   }
 
   async onModuleDestroy(): Promise<void> {
