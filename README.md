@@ -82,13 +82,23 @@ visionguard-ai/
 
 ## Application Screenshots
 
-| Landing & Active Model | Guided Dashboard | Model Insights (v1/v2/v3) |
-| :---: | :---: | :---: |
-| ![Landing](docs/screenshots/phase7/01_landing.png) | ![Dashboard](docs/screenshots/phase7/03_dashboard_onboarding.png) | ![Model Insights](docs/screenshots/phase7/04_model_insights.png) |
+> Full categorized 43-screenshot gallery: **[docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)**
 
-| Detection Studio | Restricted Zones | Annotation Studio |
+| Cinematic Landing Hero | Split-Screen Login | Interactive Architecture |
 | :---: | :---: | :---: |
-| ![Detect](docs/screenshots/phase8/01_detect.png) | ![Zones](docs/screenshots/phase8/05_zones.png) | ![Annotation](docs/screenshots/phase8/06_annotation_studio.png) |
+| ![Landing Hero](docs/screenshots/final/landing/02_hero_section.png) | ![Login](docs/screenshots/final/auth/08_login_desktop.png) | ![Architecture](docs/screenshots/final/landing/05_architecture_pipeline.png) |
+
+| Admin Command Center | Safety Officer Intelligence | Operator Live Center |
+| :---: | :---: | :---: |
+| ![Admin Dashboard](docs/screenshots/final/dashboards/11_admin_dashboard.png) | ![Safety Officer Dashboard](docs/screenshots/final/dashboards/12_safety_officer_dashboard.png) | ![Operator Dashboard](docs/screenshots/final/dashboards/13_operator_dashboard.png) |
+
+| Detection Studio | Live Monitoring | Incident Investigation |
+| :---: | :---: | :---: |
+| ![Detection Studio](docs/screenshots/final/computer-vision/19_image_detection.png) | ![Live Monitoring](docs/screenshots/final/computer-vision/21_live_monitoring.png) | ![Incident Details](docs/screenshots/final/safety/29_incident_details.png) |
+
+| Annotation Studio | Model Insights (v1/v2/v3) | Mobile Experience |
+| :---: | :---: | :---: |
+| ![Annotation Studio](docs/screenshots/final/computer-vision/26_annotation_studio.png) | ![Model Insights](docs/screenshots/final/engineering/34_model_insights.png) | ![Mobile Landing](docs/screenshots/final/landing/07_landing_mobile.png) |
 
 ## Quick Start (Docker Compose & Demo Mode)
 
