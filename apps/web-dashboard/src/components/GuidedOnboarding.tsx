@@ -19,19 +19,19 @@ export function GuidedOnboarding() {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
+    <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-sm font-semibold text-white">
           <Compass className="w-4 h-4 text-[#38BDF8]" />
           Guided Platform Walkthrough
-          <span className="text-[11px] font-mono-num text-slate-400 font-normal">
+          <span className="text-[11px] font-mono-num text-[#A0A8B4] font-normal">
             (8-Step Evaluation Flow)
           </span>
         </div>
         <button
           type="button"
           onClick={() => setCollapsed((v) => !v)}
-          className="text-xs text-slate-400 hover:text-white inline-flex items-center gap-1"
+          className="text-xs text-[#A0A8B4] hover:text-white inline-flex items-center gap-1"
         >
           {collapsed ? 'Expand' : 'Collapse'}
           {collapsed ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
@@ -46,13 +46,13 @@ export function GuidedOnboarding() {
               <Link
                 key={s.to}
                 to={s.to}
-                className="bg-[#0B1120] border border-slate-800 hover:border-[#38BDF8] rounded p-3 space-y-1 transition-colors"
+                className="bg-[#080B10] border border-[#283340] hover:border-[#C5F467] rounded p-3 space-y-1 transition-colors"
               >
                 <div className="flex items-center justify-between text-xs font-medium text-white">
                   <span>{s.label}</span>
                   {done && <CheckCircle2 className="w-3.5 h-3.5 text-[#22C55E]" />}
                 </div>
-                <p className="text-[11px] text-slate-400 leading-snug">{s.desc}</p>
+                <p className="text-[11px] text-[#A0A8B4] leading-snug">{s.desc}</p>
               </Link>
             );
           })}

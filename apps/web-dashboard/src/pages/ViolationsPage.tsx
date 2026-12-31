@@ -57,15 +57,15 @@ export function ViolationsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-white">Violation Management</h1>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[#A0A8B4]">
           Searchable safety incident ledger with OPEN → ACKNOWLEDGED → RESOLVED workflow
         </p>
       </div>
 
       {/* Filters */}
-      <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 grid sm:grid-cols-3 gap-3">
+      <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 grid sm:grid-cols-3 gap-3">
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-[#A0A8B4] absolute left-3 top-2.5" />
           <input
             type="text"
             placeholder="Filter by source_id..."
@@ -74,7 +74,7 @@ export function ViolationsPage() {
               setSourceQuery(e.target.value);
               setPage(1);
             }}
-            className="w-full bg-[#0B1120] border border-slate-700 rounded pl-9 pr-3 py-1.5 text-sm font-mono-num"
+            className="w-full bg-[#080B10] border border-[#283340] rounded pl-9 pr-3 py-1.5 text-sm font-mono-num"
           />
         </div>
 
@@ -84,7 +84,7 @@ export function ViolationsPage() {
             setStatusFilter(e.target.value as ViolationStatus | '');
             setPage(1);
           }}
-          className="bg-[#0B1120] border border-slate-700 rounded px-3 py-1.5 text-sm text-slate-200"
+          className="bg-[#080B10] border border-[#283340] rounded px-3 py-1.5 text-sm text-slate-200"
         >
           <option value="">All Statuses</option>
           <option value="OPEN">OPEN</option>
@@ -98,7 +98,7 @@ export function ViolationsPage() {
             setClassFilter(e.target.value);
             setPage(1);
           }}
-          className="bg-[#0B1120] border border-slate-700 rounded px-3 py-1.5 text-sm text-slate-200"
+          className="bg-[#080B10] border border-[#283340] rounded px-3 py-1.5 text-sm text-slate-200"
         >
           <option value="">All Violation Classes</option>
           <option value="no_helmet">no_helmet</option>
@@ -107,10 +107,10 @@ export function ViolationsPage() {
       </div>
 
       {/* Table */}
-      <div className="bg-[#111C2E] border border-slate-800 rounded-lg overflow-hidden">
+      <div className="bg-[#111820] border border-[#283340] rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="text-xs uppercase text-slate-400 bg-[#0B1120] border-b border-slate-800">
+            <thead className="text-xs uppercase text-[#A0A8B4] bg-[#080B10] border-b border-[#283340]">
               <tr>
                 <th className="px-4 py-2.5">ID</th>
                 <th className="px-4 py-2.5">Type</th>
@@ -121,7 +121,7 @@ export function ViolationsPage() {
                 <th className="px-4 py-2.5">Timestamp</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-[#283340]">
               {(listQ.data?.data || []).map((v) => {
                 const evUrl = getEvidenceUrl(v.evidence_image_path);
                 return (
@@ -130,20 +130,20 @@ export function ViolationsPage() {
                     onClick={() => setSelectedId(v.id)}
                     className="hover:bg-slate-800/50 cursor-pointer"
                   >
-                    <td className="px-4 py-2.5 font-mono-num text-slate-400">#{v.id}</td>
+                    <td className="px-4 py-2.5 font-mono-num text-[#A0A8B4]">#{v.id}</td>
                     <td className="px-4 py-2.5 font-mono-num text-[#EF4444]">
                       {v.violation_class}
                     </td>
                     <td className="px-4 py-2.5 font-mono-num">
                       {(v.confidence * 100).toFixed(1)}%
                     </td>
-                    <td className="px-4 py-2.5 font-mono-num text-slate-300">{v.source_id}</td>
+                    <td className="px-4 py-2.5 font-mono-num text-[#C8CFD8]">{v.source_id}</td>
                     <td className="px-4 py-2.5">
                       {evUrl ? (
                         <img
                           src={evUrl}
                           alt={`Evidence #${v.id}`}
-                          className="w-12 h-8 object-cover rounded border border-slate-700"
+                          className="w-12 h-8 object-cover rounded border border-[#283340]"
                         />
                       ) : (
                         <span className="text-xs text-slate-500">—</span>
@@ -152,7 +152,7 @@ export function ViolationsPage() {
                     <td className="px-4 py-2.5">
                       <StatusBadge status={v.status} />
                     </td>
-                    <td className="px-4 py-2.5 text-xs font-mono-num text-slate-400">
+                    <td className="px-4 py-2.5 text-xs font-mono-num text-[#A0A8B4]">
                       {new Date(v.detected_at).toLocaleString()}
                     </td>
                   </tr>
@@ -160,7 +160,7 @@ export function ViolationsPage() {
               })}
               {!listQ.isLoading && (listQ.data?.data.length ?? 0) === 0 && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-xs text-slate-400">
+                  <td colSpan={7} className="px-4 py-8 text-center text-xs text-[#A0A8B4]">
                     No matching violations found.
                   </td>
                 </tr>
@@ -170,7 +170,7 @@ export function ViolationsPage() {
         </div>
 
         {pagination && pagination.total_pages > 1 && (
-          <div className="px-4 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <div className="px-4 py-3 border-t border-[#283340] flex items-center justify-between text-xs text-[#A0A8B4]">
             <span className="font-mono-num">
               Page {pagination.page} of {pagination.total_pages} ({pagination.total} total)
             </span>
@@ -179,7 +179,7 @@ export function ViolationsPage() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => p - 1)}
-                className="p-1.5 rounded border border-slate-700 disabled:opacity-40"
+                className="p-1.5 rounded border border-[#283340] disabled:opacity-40"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -187,7 +187,7 @@ export function ViolationsPage() {
                 type="button"
                 disabled={page >= pagination.total_pages}
                 onClick={() => setPage((p) => p + 1)}
-                className="p-1.5 rounded border border-slate-700 disabled:opacity-40"
+                className="p-1.5 rounded border border-[#283340] disabled:opacity-40"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -199,41 +199,41 @@ export function ViolationsPage() {
       {/* Detail Modal */}
       {selectedId !== null && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center p-4 z-50">
-          <div className="bg-[#111C2E] border border-slate-700 rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="bg-[#111820] border border-[#283340] rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#283340] pb-3">
               <h2 className="text-base font-semibold text-white font-mono-num">
                 Violation #{selectedId}
               </h2>
               <button
                 type="button"
                 onClick={() => setSelectedId(null)}
-                className="p-1 text-slate-400 hover:text-white"
+                className="p-1 text-[#A0A8B4] hover:text-white"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {detailQ.isLoading && (
-              <div className="text-xs text-slate-400 py-6 text-center">Loading details...</div>
+              <div className="text-xs text-[#A0A8B4] py-6 text-center">Loading details...</div>
             )}
 
             {detailQ.data && (
               <>
                 <div className="grid grid-cols-2 gap-3 text-xs font-mono-num">
                   <div>
-                    <span className="text-slate-400 block">Class</span>
+                    <span className="text-[#A0A8B4] block">Class</span>
                     <span className="text-[#EF4444] text-sm">{detailQ.data.violation_class}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">Status</span>
+                    <span className="text-[#A0A8B4] block">Status</span>
                     <StatusBadge status={detailQ.data.status} />
                   </div>
                   <div>
-                    <span className="text-slate-400 block">Source</span>
+                    <span className="text-[#A0A8B4] block">Source</span>
                     <span className="text-slate-200">{detailQ.data.source_id}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block">Confidence</span>
+                    <span className="text-[#A0A8B4] block">Confidence</span>
                     <span className="text-slate-200">
                       {(detailQ.data.confidence * 100).toFixed(2)}%
                     </span>
@@ -244,18 +244,18 @@ export function ViolationsPage() {
                   <img
                     src={getEvidenceUrl(detailQ.data.evidence_image_path)!}
                     alt={`Evidence #${detailQ.data.id}`}
-                    className="w-full max-h-64 object-contain bg-[#0B1120] rounded border border-slate-800"
+                    className="w-full max-h-64 object-contain bg-[#080B10] rounded border border-[#283340]"
                   />
                 )}
 
-                <div className="space-y-2 border-t border-slate-800 pt-3">
-                  <div className="text-xs uppercase text-slate-400">Update Status</div>
+                <div className="space-y-2 border-t border-[#283340] pt-3">
+                  <div className="text-xs uppercase text-[#A0A8B4]">Update Status</div>
                   <input
                     type="text"
                     placeholder="Optional operator note..."
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="w-full bg-[#0B1120] border border-slate-700 rounded px-3 py-1.5 text-sm"
+                    className="w-full bg-[#080B10] border border-[#283340] rounded px-3 py-1.5 text-sm"
                   />
                   <div className="flex flex-wrap gap-2">
                     {(['OPEN', 'ACKNOWLEDGED', 'RESOLVED'] as ViolationStatus[]).map((st) => (
@@ -264,7 +264,7 @@ export function ViolationsPage() {
                         type="button"
                         disabled={statusMut.isPending || detailQ.data.status === st}
                         onClick={() => statusMut.mutate({ id: detailQ.data.id, status: st })}
-                        className="px-3 py-1.5 rounded text-xs font-mono-num border border-slate-700 bg-[#0B1120] hover:border-[#38BDF8] disabled:opacity-40"
+                        className="px-3 py-1.5 rounded text-xs font-mono-num border border-[#283340] bg-[#080B10] hover:border-[#C5F467] disabled:opacity-40"
                       >
                         Set {st}
                       </button>
@@ -272,20 +272,20 @@ export function ViolationsPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2 border-t border-slate-800 pt-3">
-                  <div className="text-xs uppercase text-slate-400">Status History</div>
+                <div className="space-y-2 border-t border-[#283340] pt-3">
+                  <div className="text-xs uppercase text-[#A0A8B4]">Status History</div>
                   <div className="space-y-1.5 text-xs font-mono-num">
                     {detailQ.data.history.map((h) => (
                       <div
                         key={h.id}
-                        className="p-2 rounded bg-[#0B1120] border border-slate-800 flex justify-between gap-2"
+                        className="p-2 rounded bg-[#080B10] border border-[#283340] flex justify-between gap-2"
                       >
                         <span>
                           {h.from_status || 'NEW'} →{' '}
                           <span className="text-[#38BDF8]">{h.to_status}</span> ({h.changed_by})
                           {h.note ? ` — ${h.note}` : ''}
                         </span>
-                        <span className="text-slate-400 shrink-0">
+                        <span className="text-[#A0A8B4] shrink-0">
                           {new Date(h.changed_at).toLocaleString()}
                         </span>
                       </div>

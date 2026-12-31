@@ -15,7 +15,7 @@ function StatusPill({ ok, label }: { ok: boolean | undefined; label: string }) {
           ? 'bg-emerald-500/15 text-[#22C55E] border-emerald-500/30'
           : ok === false
             ? 'bg-red-500/15 text-[#EF4444] border-red-500/30'
-            : 'bg-slate-800 text-slate-400 border-slate-700'
+            : 'bg-slate-800 text-[#A0A8B4] border-[#283340]'
       }`}
     >
       {label}
@@ -53,13 +53,13 @@ export function SystemHealthPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-white">System Health</h1>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[#A0A8B4]">
           Live readiness and connectivity across FastAPI, NestJS, Kafka, PostgreSQL, and WebSocket
         </p>
       </div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-2">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-sm font-semibold">FastAPI Inference</span>
             <StatusPill
@@ -73,12 +73,12 @@ export function SystemHealthPage() {
               }
             />
           </div>
-          <div className="text-xs font-mono-num text-slate-400">
+          <div className="text-xs font-mono-num text-[#A0A8B4]">
             Backend: {modelQ.data?.backend || infReadyQ.data?.backend || 'unknown'}
           </div>
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-2">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-sm font-semibold">NestJS API Gateway</span>
             <StatusPill
@@ -86,12 +86,12 @@ export function SystemHealthPage() {
               label={gwQ.isSuccess ? gwQ.data.status.toUpperCase() : gwQ.isError ? 'DOWN' : 'CHECKING'}
             />
           </div>
-          <div className="text-xs font-mono-num text-slate-400">
+          <div className="text-xs font-mono-num text-[#A0A8B4]">
             Service: visionguard-api-gateway
           </div>
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-2">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-sm font-semibold">PostgreSQL 16</span>
             <StatusPill
@@ -105,10 +105,10 @@ export function SystemHealthPage() {
               }
             />
           </div>
-          <div className="text-xs font-mono-num text-slate-400">Idempotent event persistence</div>
+          <div className="text-xs font-mono-num text-[#A0A8B4]">Idempotent event persistence</div>
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-2">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-sm font-semibold">Apache Kafka (KRaft)</span>
             <StatusPill
@@ -122,13 +122,13 @@ export function SystemHealthPage() {
               }
             />
           </div>
-          <div className="text-xs font-mono-num text-slate-400">
+          <div className="text-xs font-mono-num text-[#A0A8B4]">
             Group: {sysQ.data?.kafka.group_id || 'unknown'} · DLQ:{' '}
             {sysQ.data?.kafka.dlq_count ?? '—'}
           </div>
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-2">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-sm font-semibold">Socket.IO WebSocket</span>
             <StatusPill
@@ -136,10 +136,10 @@ export function SystemHealthPage() {
               label={ctx?.wsConnected ? 'CONNECTED' : 'DISCONNECTED'}
             />
           </div>
-          <div className="text-xs font-mono-num text-slate-400">Namespace: /ws</div>
+          <div className="text-xs font-mono-num text-[#A0A8B4]">Namespace: /ws</div>
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-2">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-sm font-semibold">Model Availability</span>
             <StatusPill
@@ -147,7 +147,7 @@ export function SystemHealthPage() {
               label={modelQ.isSuccess ? 'LOADED' : 'UNAVAILABLE'}
             />
           </div>
-          <div className="text-xs font-mono-num text-slate-400 truncate">
+          <div className="text-xs font-mono-num text-[#A0A8B4] truncate">
             {modelQ.data
               ? `${modelQ.data.model_size_mb} MB · ${modelQ.data.num_classes} classes`
               : 'unknown'}

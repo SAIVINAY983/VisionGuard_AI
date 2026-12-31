@@ -116,21 +116,21 @@ export function AnnotationStudioPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-white">HITL Annotation Studio</h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#A0A8B4]">
             Review model predictions, draw/relabel/delete 12-class boxes, and export YOLO datasets
           </p>
         </div>
         <button
           type="button"
           onClick={handleExportYolo}
-          className="inline-flex items-center gap-1.5 bg-[#111C2E] border border-slate-700 hover:border-[#38BDF8] text-slate-200 px-3 py-1.5 rounded text-xs font-mono-num"
+          className="inline-flex items-center gap-1.5 bg-[#111820] border border-[#283340] hover:border-[#C5F467] text-slate-200 px-3 py-1.5 rounded text-xs font-mono-num"
         >
           <Download className="w-3.5 h-3.5" /> Export Approved YOLO
         </button>
       </div>
 
       <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-4 bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-2">
+        <div className="lg:col-span-4 bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-2">
           <div className="text-sm font-semibold text-white mb-2">Review Queue</div>
           {(listQ.data || []).map((item: any) => (
             <button
@@ -139,8 +139,8 @@ export function AnnotationStudioPage() {
               onClick={() => selectReview(item)}
               className={`w-full text-left p-2.5 rounded border text-xs font-mono-num ${
                 selectedId === item.id
-                  ? 'bg-[#0B1120] border-[#38BDF8]'
-                  : 'bg-[#0B1120] border-slate-800 hover:border-slate-600'
+                  ? 'bg-[#080B10] border-[#38BDF8]'
+                  : 'bg-[#080B10] border-[#283340] hover:border-slate-600'
               }`}
             >
               <div className="flex justify-between">
@@ -149,31 +149,31 @@ export function AnnotationStudioPage() {
                 </span>
                 <span className="text-[#F59E0B]">{item.review_status}</span>
               </div>
-              <div className="text-slate-400 mt-1">
+              <div className="text-[#A0A8B4] mt-1">
                 Boxes: {(item.reviewed_boxes || item.model_predictions || []).length}
               </div>
             </button>
           ))}
           {(listQ.data || []).length === 0 && (
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-[#A0A8B4]">
               No annotation review candidates queued yet.
             </div>
           )}
         </div>
 
-        <div className="lg:col-span-8 bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-4">
+        <div className="lg:col-span-8 bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-4">
           {!selectedItem ? (
-            <div className="py-16 text-center text-xs text-slate-400">
+            <div className="py-16 text-center text-xs text-[#A0A8B4]">
               Select a review item from the queue to draw, relabel, or approve bounding boxes.
             </div>
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-3 text-xs">
-                <span className="text-slate-400">Active Draw Label:</span>
+                <span className="text-[#A0A8B4]">Active Draw Label:</span>
                 <select
                   value={activeClassId}
                   onChange={(e) => setActiveClassId(Number(e.target.value))}
-                  className="bg-[#0B1120] border border-slate-700 rounded px-2.5 py-1 font-mono-num"
+                  className="bg-[#080B10] border border-[#283340] rounded px-2.5 py-1 font-mono-num"
                 >
                   {CLASSES_12.map((name, idx) => (
                     <option key={name} value={idx}>
@@ -181,10 +181,10 @@ export function AnnotationStudioPage() {
                     </option>
                   ))}
                 </select>
-                <span className="text-slate-400">Drag on image to add a box</span>
+                <span className="text-[#A0A8B4]">Drag on image to add a box</span>
               </div>
 
-              <div className="relative w-full bg-[#0B1120] border border-slate-800 rounded overflow-hidden">
+              <div className="relative w-full bg-[#080B10] border border-[#283340] rounded overflow-hidden">
                 {getEvidenceUrl(selectedItem.image_path) && (
                   <img
                     src={getEvidenceUrl(selectedItem.image_path)!}
@@ -227,7 +227,7 @@ export function AnnotationStudioPage() {
                 {boxes.map((b, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between bg-[#0B1120] border border-slate-800 rounded px-3 py-1.5"
+                    className="flex items-center justify-between bg-[#080B10] border border-[#283340] rounded px-3 py-1.5"
                   >
                     <select
                       value={b.class_id}
@@ -239,7 +239,7 @@ export function AnnotationStudioPage() {
                       className="bg-transparent text-slate-200"
                     >
                       {CLASSES_12.map((n, cid) => (
-                        <option key={n} value={cid} className="bg-[#0B1120]">
+                        <option key={n} value={cid} className="bg-[#080B10]">
                           {cid}: {n}
                         </option>
                       ))}
@@ -247,7 +247,7 @@ export function AnnotationStudioPage() {
                     <button
                       type="button"
                       onClick={() => setBoxes((prev) => prev.filter((_, i) => i !== idx))}
-                      className="text-slate-400 hover:text-[#EF4444]"
+                      className="text-[#A0A8B4] hover:text-[#EF4444]"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -261,12 +261,12 @@ export function AnnotationStudioPage() {
                   placeholder="Review notes..."
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  className="flex-1 bg-[#0B1120] border border-slate-700 rounded px-3 py-1.5 text-xs"
+                  className="flex-1 bg-[#080B10] border border-[#283340] rounded px-3 py-1.5 text-xs"
                 />
                 <button
                   type="button"
                   onClick={() => reviewMut.mutate('APPROVED')}
-                  className="inline-flex items-center gap-1.5 bg-[#22C55E] text-[#0B1120] font-semibold px-3 py-1.5 rounded text-xs"
+                  className="inline-flex items-center gap-1.5 bg-[#22C55E] text-[#080B10] font-semibold px-3 py-1.5 rounded text-xs"
                 >
                   <Check className="w-3.5 h-3.5" /> Approve
                 </button>

@@ -24,14 +24,14 @@ export function HeatmapsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-white">Worker Movement Heatmaps</h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#A0A8B4]">
             Anonymous spatial occupancy grid &amp; movement trails from temporary ByteTrack IDs
           </p>
         </div>
         <select
           value={cameraId}
           onChange={(e) => setCameraId(e.target.value)}
-          className="bg-[#111C2E] border border-slate-700 rounded px-3 py-1.5 text-xs font-mono-num"
+          className="bg-[#111820] border border-[#283340] rounded px-3 py-1.5 text-xs font-mono-num"
         >
           <option value="e2e-ws-cam">e2e-ws-cam</option>
           <option value="browser-webcam-01">browser-webcam-01</option>
@@ -43,12 +43,12 @@ export function HeatmapsPage() {
         </select>
       </div>
 
-      <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3">
-        <div className="text-xs font-mono-num text-slate-400">
+      <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3">
+        <div className="text-xs font-mono-num text-[#A0A8B4]">
           Grid: {hmQ.data?.grid_cols ?? 12}×{hmQ.data?.grid_rows ?? 8} · Active Trails:{' '}
           {Object.keys(hmQ.data?.trails || {}).length}
         </div>
-        <div className="grid grid-cols-12 gap-1 bg-[#0B1120] p-3 rounded border border-slate-800">
+        <div className="grid grid-cols-12 gap-1 bg-[#080B10] p-3 rounded border border-[#283340]">
           {grid.flatMap((row, rIdx) =>
             row.map((val, cIdx) => {
               const alpha = val === 0 ? 0.05 : 0.15 + 0.8 * (val / maxVal);

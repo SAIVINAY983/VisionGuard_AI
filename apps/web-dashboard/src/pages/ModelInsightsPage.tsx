@@ -161,7 +161,7 @@ export function ModelInsightsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-white">Model Insights &amp; Benchmarks</h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#A0A8B4]">
             Verified validation metrics (200 val images), isolated CPU benchmarks, and multi-camera streaming results
           </p>
         </div>
@@ -173,8 +173,8 @@ export function ModelInsightsPage() {
               onClick={() => setSelected(tab)}
               className={`px-3 py-1.5 rounded border ${
                 selected === tab
-                  ? 'bg-[#38BDF8]/15 border-[#38BDF8] text-[#38BDF8]'
-                  : 'bg-[#111C2E] border-slate-800 text-slate-300 hover:border-slate-700'
+                  ? 'bg-[#C5F467]/10 border-[#C5F467] text-[#C5F467]'
+                  : 'bg-[#111820] border-[#283340] text-[#C8CFD8] hover:border-[#283340]'
               }`}
             >
               {tab}
@@ -185,26 +185,26 @@ export function ModelInsightsPage() {
 
       {/* Selected Model Validation KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
-          <div className="text-xs text-slate-400">Precision (val — {selected})</div>
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
+          <div className="text-xs text-[#A0A8B4]">Precision (val — {selected})</div>
           <div className="text-2xl font-mono-num text-[#22C55E] mt-1">
             {activeEval ? `${(activeEval.overall.precision * 100).toFixed(2)}%` : '—'}
           </div>
         </div>
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
-          <div className="text-xs text-slate-400">Recall (val — {selected})</div>
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
+          <div className="text-xs text-[#A0A8B4]">Recall (val — {selected})</div>
           <div className="text-2xl font-mono-num text-[#F59E0B] mt-1">
             {activeEval ? `${(activeEval.overall.recall * 100).toFixed(2)}%` : '—'}
           </div>
         </div>
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
-          <div className="text-xs text-slate-400">mAP@50 (val — {selected})</div>
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
+          <div className="text-xs text-[#A0A8B4]">mAP@50 (val — {selected})</div>
           <div className="text-2xl font-mono-num text-[#38BDF8] mt-1">
             {activeEval ? `${(activeEval.overall.mAP50 * 100).toFixed(2)}%` : '—'}
           </div>
         </div>
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
-          <div className="text-xs text-slate-400">mAP@50-95 (val — {selected})</div>
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
+          <div className="text-xs text-[#A0A8B4]">mAP@50-95 (val — {selected})</div>
           <div className="text-2xl font-mono-num text-white mt-1">
             {activeEval ? `${(activeEval.overall.mAP50_95 * 100).toFixed(2)}%` : '—'}
           </div>
@@ -212,18 +212,18 @@ export function ModelInsightsPage() {
       </div>
 
       {/* Three-Model Comparison Matrix */}
-      <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3">
+      <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-white">
             Three-Model Comparison: Validation vs. CPU Inference vs. Streaming Throughput
           </h2>
-          <span className="text-[11px] font-mono-num text-slate-400">
+          <span className="text-[11px] font-mono-num text-[#A0A8B4]">
             12th Gen Intel Core i5-1240P CPU • ONNX Runtime (6 intra-op threads)
           </span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left">
-            <thead className="text-slate-400 border-b border-slate-800">
+            <thead className="text-[#A0A8B4] border-b border-[#283340]">
               <tr>
                 <th className="py-2">Model &amp; Profile</th>
                 <th className="py-2 text-right">mAP@50 (val)</th>
@@ -234,7 +234,7 @@ export function ModelInsightsPage() {
                 <th className="py-2 text-right">4-Stream CPU</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 font-mono-num text-slate-200">
+            <tbody className="divide-y divide-[#283340]/60 font-mono-num text-slate-200">
               <tr>
                 <td className="py-2">v1_yolo11n_25ep (Performance)</td>
                 <td className="py-2 text-right">74.40%</td>
@@ -242,7 +242,7 @@ export function ModelInsightsPage() {
                 <td className="py-2 text-right">61.93%</td>
                 <td className="py-2 text-right">10.10 MB</td>
                 <td className="py-2 text-right">42.60 ms (23.48 FPS)</td>
-                <td className="py-2 text-right text-slate-400">Baseline</td>
+                <td className="py-2 text-right text-[#A0A8B4]">Baseline</td>
               </tr>
               <tr className="bg-[#38BDF8]/5">
                 <td className="py-2 text-[#38BDF8] font-semibold">v2_yolo11n_60ep (Balanced • Active)</td>
@@ -269,11 +269,11 @@ export function ModelInsightsPage() {
 
       {/* Config + FP32 vs INT8 Quantization */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3 text-xs">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3 text-xs">
           <h2 className="text-sm font-semibold text-white">
             Selected Model Configuration ({selected})
           </h2>
-          <div className="grid grid-cols-2 gap-2 font-mono-num text-slate-300">
+          <div className="grid grid-cols-2 gap-2 font-mono-num text-[#C8CFD8]">
             <span>Profile: {meta.profile}</span>
             <span>Architecture: {meta.arch} ({meta.params})</span>
             <span>Training: {meta.epochs}</span>
@@ -283,7 +283,7 @@ export function ModelInsightsPage() {
             <span>1-Stream: {meta.stream1}</span>
             <span>4-Stream: {meta.stream4}</span>
           </div>
-          <p className="text-slate-400">
+          <p className="text-[#A0A8B4]">
             <strong className="text-slate-200">Selection Rationale:</strong>{' '}
             <code className="text-[#38BDF8]">v2_yolo11n_60ep</code> is frozen as the default because
             it improves <code className="text-red-400">no_helmet</code> recall (+4.28 pp) and{' '}
@@ -294,23 +294,23 @@ export function ModelInsightsPage() {
           </p>
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3 text-xs">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3 text-xs">
           <h2 className="text-sm font-semibold text-white">
             FP32 vs. Dynamic INT8 Quantization (Isolated CPU Benchmark)
           </h2>
           <div className="grid grid-cols-2 gap-3 font-mono-num">
-            <div className="bg-[#0B1120] border border-slate-800 rounded p-3">
-              <div className="text-slate-400">FP32 ONNX (Retained)</div>
+            <div className="bg-[#080B10] border border-[#283340] rounded p-3">
+              <div className="text-[#A0A8B4]">FP32 ONNX (Retained)</div>
               <div className="text-lg text-[#22C55E] mt-1">47.53 ms (21.04 FPS)</div>
-              <div className="text-slate-400 mt-1">10.10 MB • 727 detections</div>
+              <div className="text-[#A0A8B4] mt-1">10.10 MB • 727 detections</div>
             </div>
-            <div className="bg-[#0B1120] border border-slate-800 rounded p-3">
-              <div className="text-slate-400">Dynamic INT8 ONNX</div>
+            <div className="bg-[#080B10] border border-[#283340] rounded p-3">
+              <div className="text-[#A0A8B4]">Dynamic INT8 ONNX</div>
               <div className="text-lg text-[#EF4444] mt-1">108.08 ms (9.25 FPS)</div>
-              <div className="text-slate-400 mt-1">2.81 MB • 2.27× slower on i5-1240P</div>
+              <div className="text-[#A0A8B4] mt-1">2.81 MB • 2.27× slower on i5-1240P</div>
             </div>
           </div>
-          <p className="text-slate-400">
+          <p className="text-[#A0A8B4]">
             Confirms dynamic INT8 quantization reduces disk size (3.6×) at the cost of 2.27× slower
             CPU inference due to per-tensor activation quantization overhead; FP32 ONNX is retained.
           </p>
@@ -318,7 +318,7 @@ export function ModelInsightsPage() {
       </div>
 
       {/* Training Curves */}
-      <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3">
+      <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3">
         <h2 className="text-sm font-semibold text-white">
           Training &amp; Validation Curves ({selected === 'v1_yolo11n_25ep' ? 'v1 results.png' : `${selected} Epoch Progression`})
         </h2>
@@ -326,7 +326,7 @@ export function ModelInsightsPage() {
           <img
             src="/artifacts/results.png"
             alt="YOLO11n training and validation loss curves"
-            className="w-full rounded border border-slate-800 bg-[#0B1120]"
+            className="w-full rounded border border-[#283340] bg-[#080B10]"
           />
         ) : (
           <div className="h-64 w-full">
@@ -336,7 +336,7 @@ export function ModelInsightsPage() {
                 <XAxis dataKey="epoch" stroke="#94a3b8" fontSize={11} />
                 <YAxis stroke="#94a3b8" fontSize={11} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#0B1120', borderColor: '#334155', fontSize: 12 }}
+                  contentStyle={{ backgroundColor: '#080B10', borderColor: '#334155', fontSize: 12 }}
                 />
                 <Legend />
                 <Line type="monotone" dataKey="map50" name="mAP@50 (%)" stroke="#38BDF8" dot={false} />
@@ -349,13 +349,13 @@ export function ModelInsightsPage() {
 
       {/* Per-Class Evaluation Table */}
       {activeEval && (
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
           <h2 className="text-sm font-semibold text-white mb-3">
             Per-Class Validation Metrics ({selected} — 200 Images)
           </h2>
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-left">
-              <thead className="text-slate-400 border-b border-slate-800">
+              <thead className="text-[#A0A8B4] border-b border-[#283340]">
                 <tr>
                   <th className="py-2">Class</th>
                   <th className="py-2 text-right">Precision</th>
@@ -364,7 +364,7 @@ export function ModelInsightsPage() {
                   <th className="py-2 text-right">AP@50-95</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-mono-num">
+              <tbody className="divide-y divide-[#283340]/60 font-mono-num">
                 {Object.entries(activeEval.per_class).map(([cls, m]) => {
                   const isPrimary = cls === 'no_helmet' || cls === 'no_vest';
                   return (
@@ -372,10 +372,10 @@ export function ModelInsightsPage() {
                       <td className={`py-2 ${isPrimary ? 'text-red-400 font-semibold' : 'text-slate-200'}`}>
                         {cls} {isPrimary && '(Primary Alert)'}
                       </td>
-                      <td className="py-2 text-right text-slate-300">{(m.precision * 100).toFixed(2)}%</td>
-                      <td className="py-2 text-right text-slate-300">{(m.recall * 100).toFixed(2)}%</td>
+                      <td className="py-2 text-right text-[#C8CFD8]">{(m.precision * 100).toFixed(2)}%</td>
+                      <td className="py-2 text-right text-[#C8CFD8]">{(m.recall * 100).toFixed(2)}%</td>
                       <td className="py-2 text-right text-[#38BDF8]">{(m.ap50 * 100).toFixed(2)}%</td>
-                      <td className="py-2 text-right text-slate-400">{(m.ap50_95 * 100).toFixed(2)}%</td>
+                      <td className="py-2 text-right text-[#A0A8B4]">{(m.ap50_95 * 100).toFixed(2)}%</td>
                     </tr>
                   );
                 })}
@@ -387,16 +387,16 @@ export function ModelInsightsPage() {
 
       {/* Sample Validation Detections + Limitations */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3">
           <h2 className="text-sm font-semibold text-white">Validation Sample Predictions</h2>
           <div className="grid grid-cols-2 gap-3">
             {SAMPLE_PREDICTIONS.map((src) => (
-              <img key={src} src={src} alt="Validation prediction sample" className="rounded border border-slate-800" />
+              <img key={src} src={src} alt="Validation prediction sample" className="rounded border border-[#283340]" />
             ))}
           </div>
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3 text-xs text-slate-300">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3 text-xs text-[#C8CFD8]">
           <h2 className="text-sm font-semibold text-white">Known Limitations &amp; External Evaluation Status</h2>
           <ul className="list-disc pl-4 space-y-2 leading-relaxed">
             <li>

@@ -71,7 +71,7 @@ export function IncidentsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-white">Real-Time Incident Center</h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#A0A8B4]">
             Live safety &amp; zone incident feed with severity, track IDs, evidence, and timeline
           </p>
         </div>
@@ -80,7 +80,7 @@ export function IncidentsPage() {
           onClick={() => setMuted(!muted)}
           className={`inline-flex items-center gap-2 px-3 py-1.5 rounded border text-xs font-mono-num ${
             muted
-              ? 'bg-[#111C2E] border-slate-700 text-slate-300'
+              ? 'bg-[#111820] border-[#283340] text-[#C8CFD8]'
               : 'bg-amber-500/15 border-amber-500/30 text-[#F59E0B]'
           }`}
         >
@@ -98,15 +98,15 @@ export function IncidentsPage() {
               onClick={() => setSelectedId(v.id)}
               className={`w-full text-left p-3.5 rounded-lg border transition-colors ${
                 selectedId === v.id
-                  ? 'bg-[#111C2E] border-[#38BDF8]'
-                  : 'bg-[#111C2E] border-slate-800 hover:border-slate-600'
+                  ? 'bg-[#111820] border-[#38BDF8]'
+                  : 'bg-[#111820] border-[#283340] hover:border-slate-600'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 font-mono-num text-xs">
                   <span className="text-[#EF4444] font-semibold">{v.violation_class}</span>
                   {v.severity && (
-                    <span className="px-1.5 py-0.5 rounded bg-[#0B1120] border border-slate-700 text-slate-300">
+                    <span className="px-1.5 py-0.5 rounded bg-[#080B10] border border-[#283340] text-[#C8CFD8]">
                       {v.severity}
                     </span>
                   )}
@@ -114,7 +114,7 @@ export function IncidentsPage() {
                 </div>
                 <StatusBadge status={v.status} />
               </div>
-              <div className="mt-1.5 flex justify-between text-xs font-mono-num text-slate-400">
+              <div className="mt-1.5 flex justify-between text-xs font-mono-num text-[#A0A8B4]">
                 <span>
                   {v.source_id}
                   {v.zone_id ? ` · zone:${v.zone_id}` : ''}
@@ -125,14 +125,14 @@ export function IncidentsPage() {
           ))}
         </div>
 
-        <div className="lg:col-span-5 bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-4 h-fit">
+        <div className="lg:col-span-5 bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-4 h-fit">
           {!detailQ.data ? (
-            <div className="text-xs text-slate-400 py-12 text-center">
+            <div className="text-xs text-[#A0A8B4] py-12 text-center">
               Select an incident from the feed to inspect evidence and timeline.
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+              <div className="flex items-center justify-between border-b border-[#283340] pb-2">
                 <span className="font-mono-num text-sm font-semibold text-white">
                   Incident #{detailQ.data.id}
                 </span>
@@ -143,7 +143,7 @@ export function IncidentsPage() {
                 <img
                   src={getEvidenceUrl(detailQ.data.evidence_image_path)!}
                   alt={`Evidence #${detailQ.data.id}`}
-                  className="w-full max-h-56 object-contain bg-[#0B1120] rounded border border-slate-800"
+                  className="w-full max-h-56 object-contain bg-[#080B10] rounded border border-[#283340]"
                 />
               )}
 
@@ -153,7 +153,7 @@ export function IncidentsPage() {
                   placeholder="Operator note..."
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full bg-[#0B1120] border border-slate-700 rounded px-3 py-1.5 text-sm"
+                  className="w-full bg-[#080B10] border border-[#283340] rounded px-3 py-1.5 text-sm"
                 />
                 <div className="flex gap-2">
                   {(['ACKNOWLEDGED', 'RESOLVED'] as ViolationStatus[]).map((st) => (
@@ -162,7 +162,7 @@ export function IncidentsPage() {
                       type="button"
                       disabled={mut.isPending || detailQ.data.status === st}
                       onClick={() => mut.mutate({ id: detailQ.data.id, status: st })}
-                      className="px-3 py-1.5 rounded text-xs font-mono-num border border-slate-700 bg-[#0B1120] hover:border-[#38BDF8] disabled:opacity-40"
+                      className="px-3 py-1.5 rounded text-xs font-mono-num border border-[#283340] bg-[#080B10] hover:border-[#C5F467] disabled:opacity-40"
                     >
                       {st}
                     </button>
@@ -170,10 +170,10 @@ export function IncidentsPage() {
                 </div>
               </div>
 
-              <div className="border-t border-slate-800 pt-3 space-y-1.5 text-xs font-mono-num">
-                <div className="text-slate-400 uppercase">Timeline</div>
+              <div className="border-t border-[#283340] pt-3 space-y-1.5 text-xs font-mono-num">
+                <div className="text-[#A0A8B4] uppercase">Timeline</div>
                 {detailQ.data.history.map((h) => (
-                  <div key={h.id} className="p-2 rounded bg-[#0B1120] border border-slate-800">
+                  <div key={h.id} className="p-2 rounded bg-[#080B10] border border-[#283340]">
                     {h.from_status || 'NEW'} → {h.to_status} ({h.changed_by})
                     {h.note ? ` · ${h.note}` : ''}
                   </div>

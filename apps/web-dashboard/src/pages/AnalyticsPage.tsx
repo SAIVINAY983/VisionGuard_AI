@@ -75,14 +75,14 @@ export function AnalyticsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold text-white">Safety Analytics</h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#A0A8B4]">
             Backend-driven incident trends, class counts, and inference performance
           </p>
         </div>
         <select
           value={hours}
           onChange={(e) => setHours(Number(e.target.value))}
-          className="bg-[#111C2E] border border-slate-700 rounded px-3 py-1.5 text-xs font-mono-num"
+          className="bg-[#111820] border border-[#283340] rounded px-3 py-1.5 text-xs font-mono-num"
         >
           <option value={6}>Last 6 hours</option>
           <option value={24}>Last 24 hours</option>
@@ -98,14 +98,14 @@ export function AnalyticsPage() {
       )}
 
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
           <h2 className="text-sm font-semibold text-white mb-4">Violation Trends</h2>
           {trendsQ.isLoading ? (
-            <div className="h-60 flex items-center justify-center text-xs text-slate-400">
+            <div className="h-60 flex items-center justify-center text-xs text-[#A0A8B4]">
               Loading trends...
             </div>
           ) : trendData.length === 0 ? (
-            <div className="h-60 flex items-center justify-center text-xs text-slate-400">
+            <div className="h-60 flex items-center justify-center text-xs text-[#A0A8B4]">
               No violations in the selected time window.
             </div>
           ) : (
@@ -117,7 +117,7 @@ export function AnalyticsPage() {
                   <YAxis stroke="#94A3B8" fontSize={11} allowDecimals={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0B1120',
+                      backgroundColor: '#080B10',
                       borderColor: '#334155',
                       fontSize: '12px',
                     }}
@@ -129,12 +129,12 @@ export function AnalyticsPage() {
           )}
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
           <h2 className="text-sm font-semibold text-white mb-4">
             Incident Status Distribution
           </h2>
           {statusData.every((d) => d.value === 0) ? (
-            <div className="h-60 flex items-center justify-center text-xs text-slate-400">
+            <div className="h-60 flex items-center justify-center text-xs text-[#A0A8B4]">
               No incidents recorded yet.
             </div>
           ) : (
@@ -156,7 +156,7 @@ export function AnalyticsPage() {
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0B1120',
+                      backgroundColor: '#080B10',
                       borderColor: '#334155',
                       fontSize: '12px',
                     }}
@@ -167,12 +167,12 @@ export function AnalyticsPage() {
           )}
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
           <h2 className="text-sm font-semibold text-white mb-4">
             Violation Class Distribution
           </h2>
           {classData.length === 0 ? (
-            <div className="h-60 flex items-center justify-center text-xs text-slate-400">
+            <div className="h-60 flex items-center justify-center text-xs text-[#A0A8B4]">
               No violation classes recorded yet.
             </div>
           ) : (
@@ -184,7 +184,7 @@ export function AnalyticsPage() {
                   <YAxis stroke="#94A3B8" fontSize={11} allowDecimals={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0B1120',
+                      backgroundColor: '#080B10',
                       borderColor: '#334155',
                       fontSize: '12px',
                     }}
@@ -196,45 +196,45 @@ export function AnalyticsPage() {
           )}
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-4">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-4">
           <h2 className="text-sm font-semibold text-white">
             Live Inference &amp; Detection Telemetry
           </h2>
           {infMetricsQ.isError ? (
-            <div className="text-xs text-slate-400">
+            <div className="text-xs text-[#A0A8B4]">
               Inference metrics unavailable (FastAPI `/metrics` unreachable).
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 text-xs font-mono-num">
-              <div className="bg-[#0B1120] border border-slate-800 rounded p-3">
-                <div className="text-slate-400">Images Processed</div>
+              <div className="bg-[#080B10] border border-[#283340] rounded p-3">
+                <div className="text-[#A0A8B4]">Images Processed</div>
                 <div className="text-lg text-white mt-0.5">
                   {infMetricsQ.data?.images_processed ?? '—'}
                 </div>
               </div>
-              <div className="bg-[#0B1120] border border-slate-800 rounded p-3">
-                <div className="text-slate-400">Video Frames Processed</div>
+              <div className="bg-[#080B10] border border-[#283340] rounded p-3">
+                <div className="text-[#A0A8B4]">Video Frames Processed</div>
                 <div className="text-lg text-white mt-0.5">
                   {infMetricsQ.data?.video_frames_processed ?? '—'}
                 </div>
               </div>
-              <div className="bg-[#0B1120] border border-slate-800 rounded p-3">
-                <div className="text-slate-400">Mean / P95 Latency</div>
+              <div className="bg-[#080B10] border border-[#283340] rounded p-3">
+                <div className="text-[#A0A8B4]">Mean / P95 Latency</div>
                 <div className="text-lg text-[#38BDF8] mt-0.5">
                   {infMetricsQ.data
                     ? `${infMetricsQ.data.mean_latency_ms} / ${infMetricsQ.data.p95_latency_ms} ms`
                     : '—'}
                 </div>
               </div>
-              <div className="bg-[#0B1120] border border-slate-800 rounded p-3">
-                <div className="text-slate-400">DB Mean Inference</div>
+              <div className="bg-[#080B10] border border-[#283340] rounded p-3">
+                <div className="text-[#A0A8B4]">DB Mean Inference</div>
                 <div className="text-lg text-slate-100 mt-0.5">
                   {summaryQ.data ? `${summaryQ.data.mean_inference_ms} ms` : '—'}
                 </div>
               </div>
             </div>
           )}
-          <div className="text-xs text-slate-400 border-t border-slate-800 pt-3">
+          <div className="text-xs text-[#A0A8B4] border-t border-[#283340] pt-3">
             Note: Worker compliance percentages are intentionally omitted; raw detection counts are
             not used to infer worker-level compliance due to occlusion.
           </div>

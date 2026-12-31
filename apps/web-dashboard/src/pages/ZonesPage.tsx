@@ -37,18 +37,18 @@ export function ZonesPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-white">Restricted Zone Editor</h1>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[#A0A8B4]">
           Click on the normalized canvas to draw polygon vertices (worker foot-anchor point-in-polygon)
         </p>
       </div>
 
       <div className="grid lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3">
+        <div className="lg:col-span-7 bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3">
           <div className="flex flex-wrap gap-3 text-xs">
             <select
               value={cameraId}
               onChange={(e) => setCameraId(e.target.value)}
-              className="bg-[#0B1120] border border-slate-700 rounded px-3 py-1.5 font-mono-num"
+              className="bg-[#080B10] border border-[#283340] rounded px-3 py-1.5 font-mono-num"
             >
               <option value="browser-webcam-01">browser-webcam-01</option>
               {(camsQ.data || []).map((c: any) => (
@@ -61,13 +61,13 @@ export function ZonesPage() {
               value={zoneName}
               onChange={(e) => setZoneName(e.target.value)}
               placeholder="Zone Name"
-              className="bg-[#0B1120] border border-slate-700 rounded px-3 py-1.5 flex-1"
+              className="bg-[#080B10] border border-[#283340] rounded px-3 py-1.5 flex-1"
             />
             <input
               type="number"
               value={cooldown}
               onChange={(e) => setCooldown(Number(e.target.value))}
-              className="w-24 bg-[#0B1120] border border-slate-700 rounded px-2 py-1.5 font-mono-num"
+              className="w-24 bg-[#080B10] border border-[#283340] rounded px-2 py-1.5 font-mono-num"
               title="Cooldown seconds"
             />
           </div>
@@ -75,7 +75,7 @@ export function ZonesPage() {
           <svg
             viewBox="0 0 1000 600"
             onClick={handleSvgClick}
-            className="w-full h-72 bg-[#0B1120] border border-slate-700 rounded cursor-crosshair"
+            className="w-full h-72 bg-[#080B10] border border-[#283340] rounded cursor-crosshair"
           >
             {/* Existing zones */}
             {(zonesQ.data || [])
@@ -105,14 +105,14 @@ export function ZonesPage() {
           </svg>
 
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-400 font-mono-num">
+            <span className="text-[#A0A8B4] font-mono-num">
               Draft vertices: {points.length} (minimum 3)
             </span>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setPoints([])}
-                className="px-3 py-1.5 rounded border border-slate-700 text-slate-300"
+                className="px-3 py-1.5 rounded border border-[#283340] text-[#C8CFD8]"
               >
                 Clear
               </button>
@@ -129,7 +129,7 @@ export function ZonesPage() {
                     cooldown_seconds: cooldown,
                   })
                 }
-                className="px-4 py-1.5 rounded bg-[#38BDF8] text-[#0B1120] font-semibold disabled:opacity-40"
+                className="px-4 py-1.5 rounded bg-[#38BDF8] text-[#080B10] font-semibold disabled:opacity-40"
               >
                 Save Zone
               </button>
@@ -137,31 +137,31 @@ export function ZonesPage() {
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3">
+        <div className="lg:col-span-5 bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3">
           <div className="text-sm font-semibold text-white">Configured Zones</div>
           <div className="space-y-2 text-xs">
             {(zonesQ.data || []).map((z: any) => (
               <div
                 key={z.zone_id}
-                className="p-3 rounded bg-[#0B1120] border border-slate-800 flex items-center justify-between"
+                className="p-3 rounded bg-[#080B10] border border-[#283340] flex items-center justify-between"
               >
                 <div>
                   <div className="text-slate-200 font-medium">{z.name}</div>
-                  <div className="text-slate-400 font-mono-num">
+                  <div className="text-[#A0A8B4] font-mono-num">
                     {z.camera_id} · {(z.polygon || []).length} pts · {z.cooldown_seconds}s cooldown
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => delMut.mutate(z.zone_id)}
-                  className="p-1.5 text-slate-400 hover:text-[#EF4444]"
+                  className="p-1.5 text-[#A0A8B4] hover:text-[#EF4444]"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
             ))}
             {(zonesQ.data || []).length === 0 && (
-              <div className="text-slate-400">No restricted zones configured yet.</div>
+              <div className="text-[#A0A8B4]">No restricted zones configured yet.</div>
             )}
           </div>
         </div>

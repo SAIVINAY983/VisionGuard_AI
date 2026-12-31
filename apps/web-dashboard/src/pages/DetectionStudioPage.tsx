@@ -65,27 +65,27 @@ export function DetectionStudioPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-white">Detection Studio</h1>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[#A0A8B4]">
           Interactive image PPE detection powered by FastAPI &amp; ONNX Runtime
         </p>
       </div>
 
       <div className="grid lg:grid-cols-12 gap-6">
         {/* Controls */}
-        <div className="lg:col-span-4 bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-4">
+        <div className="lg:col-span-4 bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-4">
           <label
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
               handleFileSelect(e.dataTransfer.files?.[0] || null);
             }}
-            className="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-[#38BDF8] rounded-lg p-6 cursor-pointer text-center transition-colors"
+            className="flex flex-col items-center justify-center border-2 border-dashed border-[#283340] hover:border-[#C5F467] rounded-lg p-6 cursor-pointer text-center transition-colors"
           >
             <Upload className="w-6 h-6 text-[#38BDF8] mb-2" />
             <span className="text-sm text-slate-200 font-medium">
               {file ? file.name : 'Drop image or click to browse'}
             </span>
-            <span className="text-xs text-slate-400 mt-1">JPG, PNG, WEBP up to 50 MB</span>
+            <span className="text-xs text-[#A0A8B4] mt-1">JPG, PNG, WEBP up to 50 MB</span>
             <input
               type="file"
               accept="image/*"
@@ -96,17 +96,17 @@ export function DetectionStudioPage() {
 
           <div className="space-y-3">
             <div>
-              <label className="block text-xs text-slate-400 mb-1">Source ID</label>
+              <label className="block text-xs text-[#A0A8B4] mb-1">Source ID</label>
               <input
                 type="text"
                 value={sourceId}
                 onChange={(e) => setSourceId(e.target.value)}
-                className="w-full bg-[#0B1120] border border-slate-700 rounded px-3 py-1.5 text-sm font-mono-num text-slate-100"
+                className="w-full bg-[#080B10] border border-[#283340] rounded px-3 py-1.5 text-sm font-mono-num text-slate-100"
               />
             </div>
 
             <div>
-              <div className="flex justify-between text-xs text-slate-400 mb-1">
+              <div className="flex justify-between text-xs text-[#A0A8B4] mb-1">
                 <span>Confidence Threshold</span>
                 <span className="font-mono-num text-[#38BDF8]">{conf.toFixed(2)}</span>
               </div>
@@ -122,7 +122,7 @@ export function DetectionStudioPage() {
             </div>
 
             <div>
-              <div className="flex justify-between text-xs text-slate-400 mb-1">
+              <div className="flex justify-between text-xs text-[#A0A8B4] mb-1">
                 <span>IoU Threshold (NMS)</span>
                 <span className="font-mono-num text-[#38BDF8]">{iou.toFixed(2)}</span>
               </div>
@@ -150,7 +150,7 @@ export function DetectionStudioPage() {
                 iouThreshold: iou,
               })
             }
-            className="w-full inline-flex items-center justify-center gap-2 bg-[#38BDF8] text-[#0B1120] font-semibold py-2 rounded disabled:opacity-50 hover:bg-sky-300 transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 bg-[#38BDF8] text-[#080B10] font-semibold py-2 rounded disabled:opacity-50 hover:bg-sky-300 transition-colors"
           >
             {mutation.isPending ? (
               <>
@@ -168,9 +168,9 @@ export function DetectionStudioPage() {
           )}
 
           {result && (
-            <div className="border-t border-slate-800 pt-3 space-y-2 text-xs font-mono-num">
-              <div className="text-slate-400 uppercase">Latency Breakdown ({result.backend})</div>
-              <div className="grid grid-cols-2 gap-1.5 text-slate-300">
+            <div className="border-t border-[#283340] pt-3 space-y-2 text-xs font-mono-num">
+              <div className="text-[#A0A8B4] uppercase">Latency Breakdown ({result.backend})</div>
+              <div className="grid grid-cols-2 gap-1.5 text-[#C8CFD8]">
                 <span>Preprocess: {result.preprocess_ms.toFixed(2)} ms</span>
                 <span>Model: {result.inference_ms.toFixed(2)} ms</span>
                 <span>Postprocess: {result.postprocess_ms.toFixed(2)} ms</span>
@@ -182,7 +182,7 @@ export function DetectionStudioPage() {
 
         {/* Visual Canvas & Results */}
         <div className="lg:col-span-8 space-y-4">
-          <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
+          <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm font-semibold text-white">
                 {result ? `Detections (${result.detections.length})` : 'Image Preview'}
@@ -191,7 +191,7 @@ export function DetectionStudioPage() {
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="inline-flex items-center gap-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded border border-slate-700"
+                  className="inline-flex items-center gap-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded border border-[#283340]"
                 >
                   <Download className="w-3.5 h-3.5" /> Download Annotated
                 </button>
@@ -199,11 +199,11 @@ export function DetectionStudioPage() {
             </div>
 
             {!previewUrl ? (
-              <div className="h-72 flex items-center justify-center border border-slate-800 rounded bg-[#0B1120] text-xs text-slate-400">
+              <div className="h-72 flex items-center justify-center border border-[#283340] rounded bg-[#080B10] text-xs text-[#A0A8B4]">
                 Upload an image to inspect PPE detections and safety violations.
               </div>
             ) : (
-              <div className="relative inline-block w-full bg-[#0B1120] rounded overflow-hidden border border-slate-800">
+              <div className="relative inline-block w-full bg-[#080B10] rounded overflow-hidden border border-[#283340]">
                 <img
                   src={previewUrl}
                   alt="Uploaded preview"
@@ -252,8 +252,8 @@ export function DetectionStudioPage() {
 
           {result && (
             <div className="grid md:grid-cols-2 gap-4">
-              <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
-                <h3 className="text-xs uppercase tracking-wider text-slate-400 mb-3">
+              <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
+                <h3 className="text-xs uppercase tracking-wider text-[#A0A8B4] mb-3">
                   Class-Wise Detection Counts
                 </h3>
                 <div className="space-y-1.5 text-xs font-mono-num">
@@ -268,12 +268,12 @@ export function DetectionStudioPage() {
                 </div>
               </div>
 
-              <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4">
-                <h3 className="text-xs uppercase tracking-wider text-slate-400 mb-3">
+              <div className="bg-[#111820] border border-[#283340] rounded-lg p-4">
+                <h3 className="text-xs uppercase tracking-wider text-[#A0A8B4] mb-3">
                   Violations Triggered ({result.violations_triggered.length})
                 </h3>
                 {result.violations_triggered.length === 0 ? (
-                  <div className="text-xs text-slate-400">
+                  <div className="text-xs text-[#A0A8B4]">
                     No primary violations (`no_helmet`, `no_vest`) triggered above threshold.
                   </div>
                 ) : (
@@ -281,10 +281,10 @@ export function DetectionStudioPage() {
                     {result.violations_triggered.map((v) => (
                       <div
                         key={v.event_id}
-                        className="p-2 rounded bg-[#0B1120] border border-red-500/30 flex justify-between"
+                        className="p-2 rounded bg-[#080B10] border border-red-500/30 flex justify-between"
                       >
                         <span className="text-[#EF4444]">{v.violation_class}</span>
-                        <span className="text-slate-300">{(v.confidence * 100).toFixed(1)}%</span>
+                        <span className="text-[#C8CFD8]">{(v.confidence * 100).toFixed(1)}%</span>
                       </div>
                     ))}
                   </div>

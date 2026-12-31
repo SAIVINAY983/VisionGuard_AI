@@ -177,7 +177,7 @@ export function LiveMonitoringPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-white">Live Camera Monitoring</h1>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-[#A0A8B4]">
             Real-time browser webcam inference via binary WebSocket &amp; ONNX Runtime
           </p>
         </div>
@@ -186,7 +186,7 @@ export function LiveMonitoringPage() {
             className={`px-2.5 py-1 rounded border ${
               wsStatus === 'CONNECTED'
                 ? 'bg-emerald-500/15 text-[#22C55E] border-emerald-500/30'
-                : 'bg-[#111C2E] text-slate-400 border-slate-700'
+                : 'bg-[#111820] text-[#A0A8B4] border-[#283340]'
             }`}
           >
             STREAM WS: {wsStatus}
@@ -195,27 +195,27 @@ export function LiveMonitoringPage() {
       </div>
 
       {/* Controls */}
-      <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 flex flex-wrap items-end gap-4">
+      <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 flex flex-wrap items-end gap-4">
         <div>
-          <label className="block text-xs text-slate-400 mb-1">Camera ID</label>
+          <label className="block text-xs text-[#A0A8B4] mb-1">Camera ID</label>
           <input
             type="text"
             value={cameraId}
             disabled={active}
             onChange={(e) => setCameraId(e.target.value)}
-            className="bg-[#0B1120] border border-slate-700 rounded px-3 py-1.5 text-sm font-mono-num disabled:opacity-50"
+            className="bg-[#080B10] border border-[#283340] rounded px-3 py-1.5 text-sm font-mono-num disabled:opacity-50"
           />
         </div>
 
         <div>
-          <label className="block text-xs text-slate-400 mb-1">
+          <label className="block text-xs text-[#A0A8B4] mb-1">
             Target FPS (Conservative CPU default: 4)
           </label>
           <select
             value={targetFps}
             disabled={active}
             onChange={(e) => setTargetFps(Number(e.target.value))}
-            className="bg-[#0B1120] border border-slate-700 rounded px-3 py-1.5 text-sm font-mono-num disabled:opacity-50"
+            className="bg-[#080B10] border border-[#283340] rounded px-3 py-1.5 text-sm font-mono-num disabled:opacity-50"
           >
             <option value={1}>1 FPS</option>
             <option value={2}>2 FPS</option>
@@ -229,7 +229,7 @@ export function LiveMonitoringPage() {
           <button
             type="button"
             onClick={startWebcam}
-            className="inline-flex items-center gap-2 bg-[#38BDF8] text-[#0B1120] font-semibold px-4 py-2 rounded text-sm hover:bg-sky-300"
+            className="inline-flex items-center gap-2 bg-[#38BDF8] text-[#080B10] font-semibold px-4 py-2 rounded text-sm hover:bg-sky-300"
           >
             <Play className="w-4 h-4" /> Enable Browser Webcam
           </button>
@@ -246,7 +246,7 @@ export function LiveMonitoringPage() {
         <button
           type="button"
           onClick={toggleFullscreen}
-          className="inline-flex items-center gap-1.5 bg-[#0B1120] border border-slate-700 text-slate-300 px-3 py-2 rounded text-sm hover:border-slate-500 ml-auto"
+          className="inline-flex items-center gap-1.5 bg-[#080B10] border border-[#283340] text-[#C8CFD8] px-3 py-2 rounded text-sm hover:border-slate-500 ml-auto"
         >
           {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           Fullscreen
@@ -263,9 +263,9 @@ export function LiveMonitoringPage() {
       <div className="grid lg:grid-cols-12 gap-6">
         <div
           ref={containerRef}
-          className="lg:col-span-8 bg-[#111C2E] border border-slate-800 rounded-lg p-3"
+          className="lg:col-span-8 bg-[#111820] border border-[#283340] rounded-lg p-3"
         >
-          <div className="relative w-full bg-[#0B1120] rounded overflow-hidden border border-slate-800 min-h-[320px] flex items-center justify-center">
+          <div className="relative w-full bg-[#080B10] rounded overflow-hidden border border-[#283340] min-h-[320px] flex items-center justify-center">
             <video
               ref={videoRef}
               muted
@@ -276,7 +276,7 @@ export function LiveMonitoringPage() {
             {!active && (
               <div className="text-center p-8 space-y-2">
                 <Camera className="w-8 h-8 text-slate-500 mx-auto" />
-                <div className="text-sm text-slate-300">Webcam stream inactive</div>
+                <div className="text-sm text-[#C8CFD8]">Webcam stream inactive</div>
                 <div className="text-xs text-slate-500">
                   Click &quot;Enable Browser Webcam&quot; to grant camera permission and stream frames
                 </div>
@@ -323,32 +323,32 @@ export function LiveMonitoringPage() {
 
         {/* Stream Stats & Live Violations */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3">
+          <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-white">
               <Video className="w-4 h-4 text-[#38BDF8]" />
               Per-Camera Stream Telemetry
             </div>
             <div className="grid grid-cols-2 gap-2.5 text-xs font-mono-num">
-              <div className="bg-[#0B1120] border border-slate-800 rounded p-2.5">
-                <div className="text-slate-400">Input / Proc FPS</div>
+              <div className="bg-[#080B10] border border-[#283340] rounded p-2.5">
+                <div className="text-[#A0A8B4]">Input / Proc FPS</div>
                 <div className="text-sm text-[#38BDF8] mt-0.5">
                   {stats ? `${stats.input_fps} / ${stats.processing_fps}` : '—'}
                 </div>
               </div>
-              <div className="bg-[#0B1120] border border-slate-800 rounded p-2.5">
-                <div className="text-slate-400">Mean Latency</div>
+              <div className="bg-[#080B10] border border-[#283340] rounded p-2.5">
+                <div className="text-[#A0A8B4]">Mean Latency</div>
                 <div className="text-sm text-white mt-0.5">
                   {stats ? `${stats.mean_latency_ms} ms` : '—'}
                 </div>
               </div>
-              <div className="bg-[#0B1120] border border-slate-800 rounded p-2.5">
-                <div className="text-slate-400">Processed Frames</div>
+              <div className="bg-[#080B10] border border-[#283340] rounded p-2.5">
+                <div className="text-[#A0A8B4]">Processed Frames</div>
                 <div className="text-sm text-white mt-0.5">
                   {stats ? stats.frames_processed : 0}
                 </div>
               </div>
-              <div className="bg-[#0B1120] border border-slate-800 rounded p-2.5">
-                <div className="text-slate-400">Dropped / Tracks</div>
+              <div className="bg-[#080B10] border border-[#283340] rounded p-2.5">
+                <div className="text-[#A0A8B4]">Dropped / Tracks</div>
                 <div className="text-sm text-[#F59E0B] mt-0.5">
                   {stats ? `${stats.dropped_frames} / ${stats.active_tracks ?? 0}` : '0 / 0'}
                 </div>
@@ -356,19 +356,19 @@ export function LiveMonitoringPage() {
             </div>
           </div>
 
-          <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-4 space-y-3">
+          <div className="bg-[#111820] border border-[#283340] rounded-lg p-4 space-y-3">
             <div className="text-sm font-semibold text-white">Live Stream Violations</div>
             {recentViolations.length === 0 ? (
-              <div className="text-xs text-slate-400">No violations triggered on this stream.</div>
+              <div className="text-xs text-[#A0A8B4]">No violations triggered on this stream.</div>
             ) : (
               <div className="space-y-2 text-xs font-mono-num">
                 {recentViolations.map((v) => (
                   <div
                     key={v.event_id}
-                    className="p-2 rounded bg-[#0B1120] border border-red-500/30 flex justify-between"
+                    className="p-2 rounded bg-[#080B10] border border-red-500/30 flex justify-between"
                   >
                     <span className="text-[#EF4444]">{v.violation_class}</span>
-                    <span className="text-slate-300">{(v.confidence * 100).toFixed(1)}%</span>
+                    <span className="text-[#C8CFD8]">{(v.confidence * 100).toFixed(1)}%</span>
                   </div>
                 ))}
               </div>

@@ -117,13 +117,13 @@ export function SettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-white">System Settings, Model Profiles &amp; Demo</h1>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[#A0A8B4]">
           Administrator-controlled inference profile switching, isolated demo reset, and evidence retention
         </p>
       </div>
 
       {/* Model Profile Management */}
-      <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-5 space-y-4">
+      <div className="bg-[#111820] border border-[#283340] rounded-lg p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Cpu className="w-4 h-4 text-[#38BDF8]" />
@@ -136,7 +136,7 @@ export function SettingsPage() {
               type="button"
               disabled={switching}
               onClick={handleRollback}
-              className="inline-flex items-center gap-1.5 text-xs bg-[#0B1120] border border-slate-700 hover:border-[#F59E0B] text-slate-200 px-3 py-1.5 rounded font-mono-num"
+              className="inline-flex items-center gap-1.5 text-xs bg-[#080B10] border border-[#283340] hover:border-[#F59E0B] text-slate-200 px-3 py-1.5 rounded font-mono-num"
             >
               <RotateCcw className="w-3.5 h-3.5 text-[#F59E0B]" /> Rollback ({profilesData.previous_model})
             </button>
@@ -149,7 +149,7 @@ export function SettingsPage() {
               <div
                 key={p.model_id}
                 className={`rounded-lg border p-4 space-y-2 ${
-                  p.active ? 'bg-[#38BDF8]/10 border-[#38BDF8]' : 'bg-[#0B1120] border-slate-800'
+                  p.active ? 'bg-[#38BDF8]/10 border-[#38BDF8]' : 'bg-[#080B10] border-[#283340]'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -160,8 +160,8 @@ export function SettingsPage() {
                     </span>
                   )}
                 </div>
-                <div className="font-mono-num text-slate-300">{p.model_id}</div>
-                <div className="text-slate-400 font-mono-num space-y-0.5">
+                <div className="font-mono-num text-[#C8CFD8]">{p.model_id}</div>
+                <div className="text-[#A0A8B4] font-mono-num space-y-0.5">
                   <div>Arch: {p.architecture} • {p.onnx_size_mb ?? '—'} MB</div>
                   <div>mAP50 (val): {p.val_metrics?.mAP50 ? `${(p.val_metrics.mAP50 * 100).toFixed(2)}%` : '—'}</div>
                   <div>SHA256: {p.sha256 ? `${p.sha256.slice(0, 12)}...` : 'missing'}</div>
@@ -170,7 +170,7 @@ export function SettingsPage() {
                   type="button"
                   disabled={!isAdmin || p.active || !p.available || switching}
                   onClick={() => handleSwitch(p.profile)}
-                  className="w-full mt-2 py-1.5 rounded border border-slate-700 hover:border-[#38BDF8] disabled:opacity-40 text-slate-200 font-mono-num"
+                  className="w-full mt-2 py-1.5 rounded border border-[#283340] hover:border-[#C5F467] disabled:opacity-40 text-slate-200 font-mono-num"
                 >
                   {p.active ? 'Loaded' : !p.available ? 'Unavailable' : isAdmin ? `Activate ${p.profile}` : 'ADMIN only'}
                 </button>
@@ -185,16 +185,16 @@ export function SettingsPage() {
 
       {/* Isolated Demo Mode Reset */}
       <div className="grid lg:grid-cols-2 gap-6">
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-5 space-y-3 text-xs">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-5 space-y-3 text-xs">
           <div className="flex items-center gap-2 text-sm font-semibold text-white">
             <ShieldCheck className="w-4 h-4 text-[#38BDF8]" /> Isolated Recruiter Demo Mode
           </div>
-          <p className="text-slate-400">
+          <p className="text-[#A0A8B4]">
             {demoStatus?.notice ||
               'Seeded demonstration incidents and simulated cameras are clearly labelled and isolated from live camera streams.'}
           </p>
           {demoStatus?.seeded_counts && (
-            <div className="grid grid-cols-2 gap-2 font-mono-num text-slate-300">
+            <div className="grid grid-cols-2 gap-2 font-mono-num text-[#C8CFD8]">
               <span>Simulated Cameras: {demoStatus.seeded_counts.simulated_cameras}</span>
               <span>Restricted Zones: {demoStatus.seeded_counts.restricted_zones}</span>
               <span>Safety Rules: {demoStatus.seeded_counts.safety_rules}</span>
@@ -205,7 +205,7 @@ export function SettingsPage() {
             type="button"
             disabled={!isAdmin}
             onClick={handleDemoReset}
-            className="inline-flex items-center gap-2 bg-[#0B1120] border border-slate-700 hover:border-[#38BDF8] disabled:opacity-40 text-slate-200 px-3 py-2 rounded font-mono-num"
+            className="inline-flex items-center gap-2 bg-[#080B10] border border-[#283340] hover:border-[#C5F467] disabled:opacity-40 text-slate-200 px-3 py-2 rounded font-mono-num"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#38BDF8]" />
             {isAdmin ? 'One-Click Reset Demo Environment' : 'Demo Reset (ADMIN only)'}
@@ -213,15 +213,15 @@ export function SettingsPage() {
           {demoMsg && <div className="text-[#22C55E] font-mono-num">{demoMsg}</div>}
         </div>
 
-        <div className="bg-[#111C2E] border border-slate-800 rounded-lg p-5 space-y-4 text-xs">
+        <div className="bg-[#111820] border border-[#283340] rounded-lg p-5 space-y-4 text-xs">
           <div className="text-sm font-semibold text-white">Evidence &amp; Clip Retention</div>
-          <div className="grid grid-cols-2 gap-3 font-mono-num text-slate-300">
-            <div className="bg-[#0B1120] border border-slate-800 rounded p-3">
-              <div className="text-slate-400">Rolling Buffer Capacity</div>
+          <div className="grid grid-cols-2 gap-3 font-mono-num text-[#C8CFD8]">
+            <div className="bg-[#080B10] border border-[#283340] rounded p-3">
+              <div className="text-[#A0A8B4]">Rolling Buffer Capacity</div>
               <div className="text-white mt-0.5">24 frames / camera (~6s @ 4 FPS)</div>
             </div>
-            <div className="bg-[#0B1120] border border-slate-800 rounded p-3">
-              <div className="text-slate-400">Storage &amp; Age Limit</div>
+            <div className="bg-[#080B10] border border-[#283340] rounded p-3">
+              <div className="text-[#A0A8B4]">Storage &amp; Age Limit</div>
               <div className="text-white mt-0.5">256 MB / 24 hours</div>
             </div>
           </div>
@@ -229,7 +229,7 @@ export function SettingsPage() {
           <button
             type="button"
             onClick={runCleanup}
-            className="inline-flex items-center gap-2 bg-[#0B1120] border border-slate-700 hover:border-[#F59E0B] text-slate-200 px-3 py-2 rounded font-mono-num"
+            className="inline-flex items-center gap-2 bg-[#080B10] border border-[#283340] hover:border-[#F59E0B] text-slate-200 px-3 py-2 rounded font-mono-num"
           >
             <Trash2 className="w-3.5 h-3.5 text-[#F59E0B]" /> Enforce Evidence Retention Now
           </button>
