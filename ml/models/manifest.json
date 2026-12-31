@@ -1,6 +1,12 @@
 {
   "active_model": "v2_yolo11n_60ep",
   "fallback_model": "v1_yolo11n_25ep",
+  "huggingface": {
+    "repo_id": "saivinay943/visionguard-ai-models",
+    "revision": "4899254add526abe3a0f07e9425c6296c0a0c217",
+    "url": "https://huggingface.co/saivinay943/visionguard-ai-models",
+    "license": "agpl-3.0"
+  },
   "frozen_thresholds": {
     "default_conf": 0.25,
     "default_iou": 0.45,
