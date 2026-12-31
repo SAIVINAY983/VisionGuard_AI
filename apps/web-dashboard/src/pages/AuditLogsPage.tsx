@@ -12,7 +12,7 @@ export function AuditLogsPage() {
       <div>
         <h1 className="text-xl font-semibold text-white">Security &amp; Audit Logs</h1>
         <p className="text-xs text-[#A0A8B4]">
-          Immutable log of logins, RBAC changes, and annotation reviews (ADMIN / SAFETY_OFFICER)
+          Append-only log of logins, RBAC changes, and annotation reviews (no UPDATE/DELETE API endpoints)
         </p>
       </div>
 

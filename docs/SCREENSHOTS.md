@@ -79,7 +79,7 @@ Captured directly from the live running Docker application (`http://localhost:51
 | [39_system_health.png](screenshots/final/engineering/39_system_health.png) | Microservice health diagnostics (`/health`). |
 | [40_model_settings.png](screenshots/final/engineering/40_model_settings.png) | Inference Profile Management (`performance` / `balanced` active / `accuracy`), demo reset & retention. |
 | [41_user_management.png](screenshots/final/administration/41_user_management.png) | RBAC user management (`/users`). |
-| [42_audit_logs.png](screenshots/final/administration/42_audit_logs.png) | Immutable administrative audit logs (`/audit-logs`). |
+| [42_audit_logs.png](screenshots/final/administration/42_audit_logs.png) | Append-only administrative audit logs (`/audit-logs`; no UPDATE/DELETE API endpoints). |
 
 ---
 

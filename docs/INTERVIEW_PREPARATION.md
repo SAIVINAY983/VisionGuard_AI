@@ -13,7 +13,7 @@
 
 ## 2. Distributed Systems & Reliability
 - **Delivery Semantics**: At-least-once delivery via Kafka (`acks=all`, `enable.idempotence=true`, retries, DLQ `visionguard.dead-letter`) paired with idempotent PostgreSQL writes (`ON CONFLICT (event_id) DO NOTHING`). We explicitly do not claim end-to-end exactly-once semantics.
-- **Atomic Model Switching**: `ModelManager` keeps only one model in memory, warms up the new ONNX session on `640x640` before swapping references, blocks switches (`409 Conflict`) during active video jobs, resets ByteTrack state cleanly, and records `model.switched`/`model.rollback` in immutable `audit_logs`.
+- **Atomic Model Switching**: `ModelManager` keeps only one model in memory, warms up the new ONNX session on `640x640` before swapping references, blocks switches (`409 Conflict`) during active video jobs, resets ByteTrack state cleanly, and records `model.switched`/`model.rollback` in append-only `audit_logs` (no UPDATE/DELETE API endpoints).
 
 ## 3. Security Architecture
 - **SSRF Defense**: `validate_source_config` resolves RTSP hostnames via `socket.getaddrinfo` and blocks loopback (`127.0.0.0/8`, `::1`, `::ffff:127.0.0.1`), link-local (`169.254.0.0/16`, `fe80::/10`), unspecified, multicast, and reserved IPv4/IPv6 ranges.

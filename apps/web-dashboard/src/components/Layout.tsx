@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Activity,
@@ -99,6 +99,12 @@ export function Layout() {
   const { connected, lastEvent } = useViolationsSocket();
   const { user, logout } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
 
   const effectiveRole: Role = user?.role || 'OPERATOR';
 
@@ -279,7 +285,7 @@ export function Layout() {
               {!collapsed && (
                 <button
                   type="button"
-                  onClick={logout}
+                  onClick={handleLogout}
                   aria-label="Sign out"
                   title="Sign out"
                   className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-transparent text-[#A0A8B4] hover:border-[#283340] hover:text-[#EF4444] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C5F467]"
@@ -392,7 +398,7 @@ export function Layout() {
         </div>
 
         <main className="min-w-0 flex-1 overflow-x-hidden p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <Outlet context={{ wsConnected: connected }} />
         </main>
       </div>
     </div>

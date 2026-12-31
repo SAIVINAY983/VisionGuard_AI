@@ -1,3 +1,21 @@
+# VisionGuard AI v1.1.0 Release Notes
+
+**Release Tag**: `v1.1.0` (preserves original `v1.0.0` tag)
+
+## v1.1.0 Highlights
+- **Industrial Intelligence Landing Page**: Completely redesigned with obsidian/graphite/signal-lime palette, `Space Grotesk` / `Inter` / `JetBrains Mono`, genuine `v2_yolo11n_60ep` ONNX overlays, interactive before/after comparison slider, accessible 7-node animated architecture pipeline, browser-framed product preview, and interactive 3-model performance lab.
+- **Cinematic Split-Screen Login Page**: Real detection overlays, explicit `Simulated Replay` badge, accessible validation, password visibility toggle, and 3 distinct recruiter demo role cards (`Administrator`, `Safety Officer`, `Operator`).
+- **Three Role-Specific Dashboards**: Dispatched from `/dashboard` based on backend-verified role (`AdminDashboard`, `SafetyOfficerDashboard`, `OperatorDashboard`) with shared Operations Suite components (`SharedDashboardComponents`).
+- **Unified Operations Suite Shell**: Collapsible desktop sidebar with tooltips, responsive mobile/tablet drawer (`lg` breakpoint), breadcrumbs, real-data notifications popover, and strict logout redirect to `/login`.
+- **Screenshot Collection**: 43 verified PNG screenshots across desktop (`1920×1080`), tablet (`768×1024`), and mobile (`390×844`) in `docs/screenshots/final/`, indexed in `docs/SCREENSHOTS.md` with a curated 12-image `README.md` showcase.
+- **Final Bug Fixes**:
+  - Passed `context={{ wsConnected: connected }}` through `Layout.tsx` `<Outlet />` so `SystemHealthPage` and the top-bar badge share the single authoritative Socket.IO connection state.
+  - Mapped `AdminDashboard` telemetry cards to actual `telemetry.py` keys (`process_cpu_percent`, `process_memory_mb`, `uptime_seconds`, `total_active_tracks`) with clear process vs. container tooltips.
+  - Redirected to `/login` on sign-out and removed the unauthenticated sidebar bypass.
+  - Updated audit-log copy to accurately describe `append-only (no UPDATE/DELETE API endpoints)`.
+
+---
+
 # VisionGuard AI v1.0.0 Release Notes
 
 **Release Tag**: `v1.0.0`

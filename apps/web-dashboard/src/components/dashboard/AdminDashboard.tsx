@@ -63,7 +63,7 @@ export function AdminDashboard() {
       <DashboardHeader
         eyebrow="Administration Command Center"
         title="Infrastructure, Models & Governance"
-        subtitle="System-wide health, RBAC users, active ONNX model profile, and immutable audit trail"
+        subtitle="System-wide health, RBAC users, active ONNX model profile, and append-only audit trail"
         actions={
           <>
             <ServicePill label="PG" state={dbState} />
@@ -131,30 +131,56 @@ export function AdminDashboard() {
             <SkeletonBlock className="h-32 w-full" />
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="border border-[#283340] bg-[#080B10] p-3">
-                <div className="vg-mono text-[10px] uppercase text-[#A0A8B4]">CPU Usage</div>
+              <div
+                className="border border-[#283340] bg-[#080B10] p-3"
+                title="FastAPI inference process CPU utilization (container cgroup / psutil)"
+              >
+                <div className="vg-mono text-[10px] uppercase text-[#A0A8B4]">Process CPU</div>
                 <div className="vg-mono mt-1 text-lg font-semibold text-[#F1F3F5]">
-                  {telemetryQ.data?.cpu_percent !== undefined ? `${telemetryQ.data.cpu_percent}%` : 'Unavailable'}
+                  {telemetryQ.data?.process_cpu_percent !== undefined
+                    ? `${telemetryQ.data.process_cpu_percent}%`
+                    : 'Unavailable'}
                 </div>
+                {telemetryQ.data?.system_cpu_percent !== undefined && (
+                  <div className="vg-mono text-[9px] text-[#6B7685]">
+                    Container host: {telemetryQ.data.system_cpu_percent}%
+                  </div>
+                )}
               </div>
-              <div className="border border-[#283340] bg-[#080B10] p-3">
-                <div className="vg-mono text-[10px] uppercase text-[#A0A8B4]">Memory Used</div>
+              <div
+                className="border border-[#283340] bg-[#080B10] p-3"
+                title="FastAPI inference process resident memory (RSS)"
+              >
+                <div className="vg-mono text-[10px] uppercase text-[#A0A8B4]">Process RSS</div>
                 <div className="vg-mono mt-1 text-lg font-semibold text-[#F1F3F5]">
-                  {telemetryQ.data?.memory_mb !== undefined ? `${telemetryQ.data.memory_mb} MB` : 'Unavailable'}
+                  {telemetryQ.data?.process_memory_mb !== undefined
+                    ? `${telemetryQ.data.process_memory_mb} MB`
+                    : 'Unavailable'}
                 </div>
+                {telemetryQ.data?.system_memory_used_percent !== undefined && (
+                  <div className="vg-mono text-[9px] text-[#6B7685]">
+                    System RAM: {telemetryQ.data.system_memory_used_percent}%
+                  </div>
+                )}
               </div>
-              <div className="border border-[#283340] bg-[#080B10] p-3">
+              <div
+                className="border border-[#283340] bg-[#080B10] p-3"
+                title="FastAPI inference service uptime since process start"
+              >
                 <div className="vg-mono text-[10px] uppercase text-[#A0A8B4]">Service Uptime</div>
                 <div className="vg-mono mt-1 text-lg font-semibold text-[#F1F3F5]">
-                  {telemetryQ.data?.uptime_sec !== undefined
-                    ? `${Math.floor(telemetryQ.data.uptime_sec / 60)}m`
+                  {telemetryQ.data?.uptime_seconds !== undefined
+                    ? `${Math.floor(telemetryQ.data.uptime_seconds / 60)}m ${Math.floor(telemetryQ.data.uptime_seconds % 60)}s`
                     : 'Unavailable'}
                 </div>
               </div>
-              <div className="border border-[#283340] bg-[#080B10] p-3">
+              <div
+                className="border border-[#283340] bg-[#080B10] p-3"
+                title="Active anonymous ByteTrack IDs across running streams"
+              >
                 <div className="vg-mono text-[10px] uppercase text-[#A0A8B4]">Active Tracks</div>
                 <div className="vg-mono mt-1 text-lg font-semibold text-[#F1F3F5]">
-                  {telemetryQ.data?.active_tracks ?? '—'}
+                  {telemetryQ.data?.total_active_tracks ?? '—'}
                 </div>
               </div>
               <div className="border border-[#283340] bg-[#080B10] p-3">
@@ -181,7 +207,7 @@ export function AdminDashboard() {
               { to: '/settings', icon: Settings, label: 'Model Profile Switch & Rollback', sub: 'Performance / Balanced / Accuracy' },
               { to: '/users', icon: Users, label: 'Manage Users & RBAC', sub: 'Provision ADMIN, OFFICER, OPERATOR accounts' },
               { to: '/cameras', icon: Cctv, label: 'Camera Registry', sub: 'Register RTSP, webcam, or simulated sources' },
-              { to: '/audit-logs', icon: ScrollText, label: 'Audit Logs', sub: 'Inspect immutable governance records' },
+              { to: '/audit-logs', icon: ScrollText, label: 'Audit Logs', sub: 'Inspect append-only governance records' },
             ].map(({ to, icon: Icon, label, sub }) => (
               <Link
                 key={to}
