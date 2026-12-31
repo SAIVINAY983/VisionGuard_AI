@@ -19,6 +19,7 @@ from uuid import uuid4
 import cv2
 import numpy as np
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
@@ -154,6 +155,16 @@ app = FastAPI(
     title="VisionGuard AI Inference Service",
     version=settings.service_version,
     lifespan=lifespan,
+)
+
+_raw_cors = (settings.cors_origin or "*").strip()
+_cors_origins = ["*"] if _raw_cors == "*" else [o.strip() for o in _raw_cors.split(",") if o.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=(_cors_origins != ["*"]),
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 

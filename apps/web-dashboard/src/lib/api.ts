@@ -16,7 +16,7 @@ import type {
 
 export const gatewayApi = axios.create({
   baseURL: ENV.apiBaseUrl,
-  timeout: 15000,
+  timeout: 45000,
 });
 
 export const inferenceApi = axios.create({
