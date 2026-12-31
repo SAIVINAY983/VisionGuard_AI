@@ -35,13 +35,13 @@ An end-to-end, AI-assisted industrial safety monitoring prototype combining cust
 | **Inference** | Render Free (`0.1 CPU, 512 MB`) | `https://visionguard-inference.onrender.com` (`212.4 MiB` peak RSS, `v2_yolo11n_60ep` ONNX) |
 | **Event Bus** | Aiven Apache Kafka `Free-0` | `SASL_SSL` (`SCRAM-SHA-256`, 4 topics × 2 partitions, `250 KiB/s`) |
 | **Database** | Neon PostgreSQL 16 (Free) | AWS `us-east-2`, SSL required, `PG_POOL_MAX=5` |
+| **Evidence Storage** | Supabase Storage (Free, Private) | `visionguard-evidence` private bucket (`1 GB`, `50 MB` max, `300 s` signed URLs) |
 
 ### Cloud-Specific Limitations (Measured)
 - **CPU Performance:** Render Free (`0.1 vCPU`) runs `v2_yolo11n_60ep` ONNX at **`947–1194 ms` server-side (`~0.8–1.1 FPS`)** — suitable for image detection and async low-stride video demos, vs `46.34 ms` mean sustained latency on local CPU.
-- **Cold Starts:** Render Free services spin down after **15 minutes** of inactivity (~1 min wake-up on the first request).
+- **Cold Starts:** Render Free services spin down after **15 minutes** of inactivity (~1 min wake-up on the first request). Supabase Free projects pause after **7 days** of inactivity.
 - **Model Availability:** Only **`v2_yolo11n_60ep` (Balanced)** is baked into the slim `512 MB` cloud image; switching to unavailable `v1`/`v3` returns HTTP `404`. All 3 profiles remain available in the local Docker Compose deployment.
-- **Ephemeral Evidence Storage (Deferred):** `/tmp/visionguard-evidence` clears on container restart or redeploy. Persistent cloud object storage (e.g., Supabase Storage free tier) is deferred for this release.
-- **Independent External Evaluation (Deferred):** Manual human annotation review of the 25 Wikimedia Commons external test images (`data/external-test/`) is pending; reported metrics are from the original Construction-PPE validation split.
+- **Independent External Evaluation (Pending):** Manual human annotation review of the 25 Wikimedia Commons external test images (`data/external-test/`) is pending; reported metrics are from the original Construction-PPE validation split.
 
 ---
 
