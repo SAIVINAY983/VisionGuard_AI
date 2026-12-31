@@ -12,6 +12,47 @@ from pydantic import BaseModel
 logger = logging.getLogger("visionguard.kafka")
 
 
+def build_kafka_client_config(
+    brokers: str,
+    retries: int = 3,
+    security_protocol: str = "PLAINTEXT",
+    sasl_mechanism: str = "",
+    sasl_username: str = "",
+    sasl_password: str = "",
+    ssl_ca_location: str = "",
+    ssl_certificate_location: str = "",
+    ssl_key_location: str = "",
+) -> dict[str, Any]:
+    """Build a confluent-kafka client config supporting PLAINTEXT, SSL (mTLS), and SASL_SSL."""
+    protocol = (security_protocol or "PLAINTEXT").strip().upper()
+    cfg: dict[str, Any] = {
+        "bootstrap.servers": brokers,
+        "acks": "all",
+        "enable.idempotence": True,
+        "retries": max(1, int(retries)),
+        "linger.ms": 5,
+    }
+    if protocol != "PLAINTEXT":
+        cfg["security.protocol"] = protocol
+        if ssl_ca_location:
+            cfg["ssl.ca.location"] = ssl_ca_location
+        if protocol in ("SSL", "SASL_SSL"):
+            cfg["enable.ssl.certificate.verification"] = True
+        if protocol == "SSL":
+            if ssl_certificate_location:
+                cfg["ssl.certificate.location"] = ssl_certificate_location
+            if ssl_key_location:
+                cfg["ssl.key.location"] = ssl_key_location
+        if protocol in ("SASL_SSL", "SASL_PLAINTEXT"):
+            if sasl_mechanism:
+                cfg["sasl.mechanism"] = sasl_mechanism.strip().upper()
+            if sasl_username:
+                cfg["sasl.username"] = sasl_username
+            if sasl_password:
+                cfg["sasl.password"] = sasl_password
+    return cfg
+
+
 class VisionGuardKafkaProducer:
     """Produces versioned JSON events to Kafka topics with retry and DLQ fallback."""
 
@@ -21,11 +62,19 @@ class VisionGuardKafkaProducer:
         enabled: bool = True,
         retries: int = 3,
         dead_letter_topic: str = "visionguard.dead-letter",
+        security_protocol: str = "PLAINTEXT",
+        sasl_mechanism: str = "",
+        sasl_username: str = "",
+        sasl_password: str = "",
+        ssl_ca_location: str = "",
+        ssl_certificate_location: str = "",
+        ssl_key_location: str = "",
     ) -> None:
         self.brokers = brokers
         self.enabled = enabled
         self.retries = max(1, int(retries))
         self.dead_letter_topic = dead_letter_topic
+        self.security_protocol = (security_protocol or "PLAINTEXT").strip().upper()
         self._producer: Any = None
         self.published_count = 0
         self.failed_count = 0
@@ -33,16 +82,23 @@ class VisionGuardKafkaProducer:
         if self.enabled:
             from confluent_kafka import Producer
 
-            self._producer = Producer(
-                {
-                    "bootstrap.servers": self.brokers,
-                    "acks": "all",
-                    "enable.idempotence": True,
-                    "retries": self.retries,
-                    "linger.ms": 5,
-                }
+            client_cfg = build_kafka_client_config(
+                brokers=self.brokers,
+                retries=self.retries,
+                security_protocol=self.security_protocol,
+                sasl_mechanism=sasl_mechanism,
+                sasl_username=sasl_username,
+                sasl_password=sasl_password,
+                ssl_ca_location=ssl_ca_location,
+                ssl_certificate_location=ssl_certificate_location,
+                ssl_key_location=ssl_key_location,
             )
-            logger.info("Kafka producer initialized for brokers=%s", self.brokers)
+            self._producer = Producer(client_cfg)
+            logger.info(
+                "Kafka producer initialized for brokers=%s protocol=%s",
+                self.brokers,
+                self.security_protocol,
+            )
 
     def publish(self, topic: str, key: str, event: BaseModel | dict[str, Any]) -> bool:
         """Serialize and publish an event with retries; route permanent failures to DLQ."""

@@ -97,6 +97,13 @@ async def lifespan(_app: FastAPI):
         enabled=settings.kafka_enabled,
         retries=settings.kafka_retries,
         dead_letter_topic=settings.kafka_topic_dead_letter,
+        security_protocol=settings.kafka_security_protocol,
+        sasl_mechanism=settings.kafka_sasl_mechanism,
+        sasl_username=settings.kafka_sasl_username,
+        sasl_password=settings.kafka_sasl_password,
+        ssl_ca_location=settings.kafka_ssl_ca_location,
+        ssl_certificate_location=settings.kafka_ssl_certificate_location,
+        ssl_key_location=settings.kafka_ssl_key_location,
     )
     state.job_manager = VideoJobManager(
         engine=state.engine,

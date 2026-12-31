@@ -54,6 +54,13 @@ class Settings(BaseSettings):
     # Kafka
     kafka_enabled: bool = True
     kafka_brokers: str = "localhost:9092"
+    kafka_security_protocol: str = "PLAINTEXT"
+    kafka_sasl_mechanism: str = ""
+    kafka_sasl_username: str = ""
+    kafka_sasl_password: str = ""
+    kafka_ssl_ca_location: str = ""
+    kafka_ssl_certificate_location: str = ""
+    kafka_ssl_key_location: str = ""
     kafka_topic_detections: str = "visionguard.detections"
     kafka_topic_violations: str = "visionguard.violations"
     kafka_topic_system_events: str = "visionguard.system-events"

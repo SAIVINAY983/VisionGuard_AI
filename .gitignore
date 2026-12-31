@@ -2,6 +2,10 @@
 .env
 .env.*
 !.env.example
+infra/certs/
+*.pem
+*.key
+*.cert
 
 # Python
 __pycache__/

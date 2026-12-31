@@ -1,4 +1,4 @@
-import { KafkaConsumerService } from './kafka.service';
+import { buildKafkaConfig, KafkaConsumerService } from './kafka.service';
 
 describe('KafkaConsumerService validation & DLQ routing', () => {
   it('routes invalid JSON or missing schema_version to dead-letter queue', async () => {
@@ -16,5 +16,26 @@ describe('KafkaConsumerService validation & DLQ routing', () => {
 
     expect(dlqSpy).toHaveBeenCalledTimes(2);
     expect(mockViol.recordViolationEvent).not.toHaveBeenCalled();
+  });
+
+  it('builds PLAINTEXT config by default and SASL_SSL with TLS verification', () => {
+    const localCfg = buildKafkaConfig({ KAFKA_BROKERS: 'kafka:9092' } as NodeJS.ProcessEnv);
+    expect(localCfg.brokers).toEqual(['kafka:9092']);
+    expect(localCfg.ssl).toBeUndefined();
+    expect(localCfg.sasl).toBeUndefined();
+
+    const cloudCfg = buildKafkaConfig({
+      KAFKA_BROKERS: 'broker.aivencloud.com:26926',
+      KAFKA_SECURITY_PROTOCOL: 'SASL_SSL',
+      KAFKA_SASL_MECHANISM: 'SCRAM-SHA-256',
+      KAFKA_SASL_USERNAME: 'avnadmin',
+      KAFKA_SASL_PASSWORD: 'test-placeholder-value',
+    } as NodeJS.ProcessEnv);
+    expect(cloudCfg.ssl).toEqual({ rejectUnauthorized: true });
+    expect(cloudCfg.sasl).toEqual({
+      mechanism: 'scram-sha-256',
+      username: 'avnadmin',
+      password: 'test-placeholder-value',
+    });
   });
 });

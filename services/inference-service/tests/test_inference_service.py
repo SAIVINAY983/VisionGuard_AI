@@ -20,7 +20,28 @@ for p in (str(REPO_ROOT), str(SERVICE_DIR)):
         sys.path.insert(0, p)
 
 from ml.inference.base import Detection
+from app.kafka_producer import build_kafka_client_config
 from app.violation_detector import ViolationDetector
+
+
+def test_build_kafka_client_config_plaintext_and_sasl_ssl() -> None:
+    plain = build_kafka_client_config(brokers="kafka:9092")
+    assert plain["bootstrap.servers"] == "kafka:9092"
+    assert "security.protocol" not in plain
+
+    sasl = build_kafka_client_config(
+        brokers="broker.aivencloud.com:26926",
+        security_protocol="SASL_SSL",
+        sasl_mechanism="SCRAM-SHA-256",
+        sasl_username="avnadmin",
+        sasl_password="test-placeholder-value",
+        ssl_ca_location="/tmp/ca.pem",
+    )
+    assert sasl["security.protocol"] == "SASL_SSL"
+    assert sasl["enable.ssl.certificate.verification"] is True
+    assert sasl["sasl.mechanism"] == "SCRAM-SHA-256"
+    assert sasl["sasl.username"] == "avnadmin"
+    assert sasl["ssl.ca.location"] == "/tmp/ca.pem"
 
 
 def test_violation_detector_temporal_confirmation_and_cooldown(tmp_path: Path) -> None:
