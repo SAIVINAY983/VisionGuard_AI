@@ -36,12 +36,18 @@ class Settings(BaseSettings):
     model_auth_required: bool = True
     allow_private_rtsp: bool = True
 
-    # Violation Detection
+    # Violation Detection & Persistent Evidence Storage
     violation_confidence_threshold: float = 0.35
     temporal_confirm_frames: int = 2
     dedup_cooldown_seconds: float = 30.0
     dedup_iou_threshold: float = 0.35
     evidence_dir: str = "data/evidence"
+    evidence_storage_backend: str = "local"
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
+    supabase_storage_bucket: str = "visionguard-evidence"
+    evidence_retention_days: int = 7
+    evidence_signed_url_ttl_seconds: int = 300
 
     # Video & Queue Backpressure
     video_frame_stride: int = 5
