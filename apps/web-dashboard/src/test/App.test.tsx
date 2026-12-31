@@ -7,16 +7,17 @@ import { StatCard } from '../components/StatCard';
 import { DetectionStudioPage } from '../pages/DetectionStudioPage';
 
 describe('VisionGuard Dashboard Components', () => {
-  it('renders LandingPage with verified metrics and Launch Dashboard link', () => {
+  it('renders LandingPage with verified metrics and Launch Platform CTA', () => {
     render(
       <MemoryRouter>
         <LandingPage />
       </MemoryRouter>,
     );
-    expect(screen.getAllByText(/VisionGuard AI/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/VISION/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/See the risk\./i)).toBeInTheDocument();
     expect(screen.getByText('76.53%')).toBeInTheDocument();
-    expect(screen.getByText(/86\.29%/)).toBeInTheDocument();
-    expect(screen.getAllByText(/Launch Dashboard/i).length).toBeGreaterThan(0);
+    expect(screen.getByText('46.34 ms')).toBeInTheDocument();
+    expect(screen.getAllByText(/Launch Platform/i).length).toBeGreaterThan(0);
   });
 
   it('renders StatusBadge for OPEN, ACKNOWLEDGED, RESOLVED', () => {
