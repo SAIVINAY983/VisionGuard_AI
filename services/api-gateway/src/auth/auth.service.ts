@@ -14,7 +14,7 @@ import { hashPassword, signJwt, UserRole, verifyPassword } from './auth.utils';
 @Injectable()
 export class AuthService implements OnModuleInit {
   private readonly logger = new Logger(AuthService.name);
-  private readonly jwtSecret = process.env.JWT_SECRET || 'visionguard-local-dev-secret';
+  private readonly jwtSecret = (process.env.JWT_SECRET || 'visionguard-local-dev-secret').trim();
   private readonly loginAttempts = new Map<string, number[]>();
 
   constructor(private readonly db: DatabaseService) {}
