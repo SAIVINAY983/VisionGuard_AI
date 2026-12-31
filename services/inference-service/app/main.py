@@ -20,7 +20,7 @@ import cv2
 import numpy as np
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 # Ensure repo root and service dir are importable
@@ -47,6 +47,7 @@ from app.schemas import (
     ViolationRecordDTO,
 )
 from app.violation_detector import ViolationDetector
+from app.storage import EvidenceStorageBackend, create_evidence_storage
 from app.stream_manager import CameraStreamConfig, CameraStreamManager
 from app.zone_detector import RestrictedZoneConfig, RestrictedZoneDetector
 from app.rule_engine import SafetyRuleConfig, SafetyRuleEngine
@@ -66,6 +67,7 @@ class _AppState:
     engine: Optional[BasePPEInferenceEngine] = None
     model_manager: Optional[ModelManager] = None
     violation_detector: Optional[ViolationDetector] = None
+    evidence_storage: Optional[EvidenceStorageBackend] = None
     kafka_producer: Optional[VisionGuardKafkaProducer] = None
     job_manager: Optional[VideoJobManager] = None
     stream_manager: Optional[CameraStreamManager] = None
@@ -86,12 +88,14 @@ async def lifespan(_app: FastAPI):
     state.model_manager = ModelManager(settings)
     state.engine = state.model_manager.initialize_sync()
 
+    state.evidence_storage = create_evidence_storage(settings)
     state.violation_detector = ViolationDetector(
         confidence_threshold=settings.violation_confidence_threshold,
         temporal_confirm_frames=settings.temporal_confirm_frames,
         cooldown_seconds=settings.dedup_cooldown_seconds,
         dedup_iou_threshold=settings.dedup_iou_threshold,
         evidence_dir=settings.evidence_dir,
+        storage=state.evidence_storage,
     )
     state.kafka_producer = VisionGuardKafkaProducer(
         brokers=settings.kafka_brokers,
@@ -502,18 +506,44 @@ def require_cleanup_auth(
 
 
 @app.get("/evidence/{filename}")
-def get_evidence_image(filename: str, _auth: None = Depends(require_evidence_auth)) -> FileResponse:
+def get_evidence_image(filename: str, _auth: None = Depends(require_evidence_auth)):
+    safe_name = Path(filename).name
+    if not safe_name or safe_name != filename or ".." in filename:
+        raise HTTPException(status_code=400, detail="Invalid evidence filename")
+    if state.evidence_storage is not None and state.evidence_storage.backend_name != "local":
+        try:
+            signed_url = state.evidence_storage.get_signed_url(
+                f"snapshots/{safe_name}",
+                ttl_seconds=settings.evidence_signed_url_ttl_seconds,
+            )
+            if signed_url:
+                return RedirectResponse(url=signed_url, status_code=307)
+        except Exception:
+            pass
     base = Path(settings.evidence_dir).resolve()
-    target = (base / Path(filename).name).resolve()
+    target = (base / safe_name).resolve()
     if not target.is_relative_to(base) or not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="Evidence image not found")
     return FileResponse(target, media_type="image/jpeg")
 
 
 @app.get("/evidence/clips/{filename}")
-def get_evidence_clip(filename: str, _auth: None = Depends(require_evidence_auth)) -> FileResponse:
+def get_evidence_clip(filename: str, _auth: None = Depends(require_evidence_auth)):
+    safe_name = Path(filename).name
+    if not safe_name or safe_name != filename or ".." in filename:
+        raise HTTPException(status_code=400, detail="Invalid evidence filename")
+    if state.evidence_storage is not None and state.evidence_storage.backend_name != "local":
+        try:
+            signed_url = state.evidence_storage.get_signed_url(
+                f"clips/{safe_name}",
+                ttl_seconds=settings.evidence_signed_url_ttl_seconds,
+            )
+            if signed_url:
+                return RedirectResponse(url=signed_url, status_code=307)
+        except Exception:
+            pass
     base = (Path(settings.evidence_dir) / "clips").resolve()
-    target = (base / Path(filename).name).resolve()
+    target = (base / safe_name).resolve()
     if not target.is_relative_to(base) or not target.exists() or not target.is_file():
         raise HTTPException(status_code=404, detail="Evidence clip not found")
     return FileResponse(target, media_type="video/mp4")

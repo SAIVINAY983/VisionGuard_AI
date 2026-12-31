@@ -73,6 +73,7 @@ class ViolationDetector:
         cooldown_seconds: float = 30.0,
         dedup_iou_threshold: float = 0.35,
         evidence_dir: Optional[str | Path] = None,
+        storage: Optional[object] = None,
     ) -> None:
         self.primary_classes = primary_classes
         self.confidence_threshold = float(confidence_threshold)
@@ -80,6 +81,7 @@ class ViolationDetector:
         self.cooldown_seconds = float(cooldown_seconds)
         self.dedup_iou_threshold = float(dedup_iou_threshold)
         self.evidence_dir = Path(evidence_dir) if evidence_dir else None
+        self.storage = storage
         if self.evidence_dir:
             self.evidence_dir.mkdir(parents=True, exist_ok=True)
         self._tracks_by_source: dict[str, list[_TrackState]] = {}
@@ -214,9 +216,20 @@ class ViolationDetector:
         frame_bgr: Optional[np.ndarray],
         detections: Sequence[Detection],
     ) -> Optional[str]:
-        if self.evidence_dir is None or frame_bgr is None:
+        if frame_bgr is None or (self.evidence_dir is None and self.storage is None):
             return None
         annotated = BasePPEInferenceEngine.draw_detections(frame_bgr, detections)
-        out_path = self.evidence_dir / f"{event_id}.jpg"
+        filename = f"{event_id}.jpg"
+        if self.storage is not None and getattr(self.storage, "backend_name", "local") != "local":
+            ok, buf = cv2.imencode(".jpg", annotated)
+            if ok:
+                try:
+                    self.storage.upload_bytes(f"snapshots/{filename}", buf.tobytes(), "image/jpeg")  # type: ignore[attr-defined]
+                    return f"snapshots/{filename}"
+                except Exception:
+                    pass
+        if self.evidence_dir is None:
+            return None
+        out_path = self.evidence_dir / filename
         cv2.imwrite(str(out_path), annotated)
         return str(out_path)
