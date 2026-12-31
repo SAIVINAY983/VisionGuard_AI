@@ -4,6 +4,7 @@
 An end-to-end, AI-assisted industrial safety monitoring prototype combining custom-trained **YOLO11** PPE detection, **CPU-optimized ONNX Runtime** inference, **ByteTrack** anonymous worker tracking, restricted-zone monitoring, human-in-the-loop annotation, and an event-driven **Apache Kafka + NestJS + PostgreSQL** microservices stack.
 
 [![Release](https://img.shields.io/badge/release-v1.1.1-C5F467?style=flat-square&labelColor=080B10)](RELEASE_NOTES.md)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL--3.0-C5F467?style=flat-square&labelColor=080B10)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?style=flat-square&labelColor=080B10)](#technology-stack)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&labelColor=080B10)](#technology-stack)
 [![React](https://img.shields.io/badge/React-18.3-61DAFB?style=flat-square&labelColor=080B10)](#technology-stack)
@@ -278,8 +279,10 @@ Full matrix: [docs/POST_UI_REGRESSION_REPORT.md](docs/POST_UI_REGRESSION_REPORT.
 
 ## Licensing & Attribution
 
-- **Project Repository**: No root `LICENSE` file is currently defined; see third-party obligations below before redistribution.
-- **Ultralytics YOLO11**: `AGPL-3.0` (applies to Ultralytics framework & trained weights derived from it).
-- **Construction-PPE Dataset**: `CC BY 4.0` (Ultralytics).
-- **External Test Images**: 25 Wikimedia Commons images (`CC0` / `Public Domain` / `CC BY` / `CC BY-SA`; attributed in `data/external-test/manifest.json`).
-- **Trained Weights**: Excluded from Git history; reproduce via the Colab notebooks or verify local copies via `ml/scripts/acquire_models.py`.
+- **Original Project Code**: Licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** — see [LICENSE](LICENSE).
+- **Third-Party Notices**: See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for complete notices and attributions covering:
+  - **Ultralytics YOLO11 & Derived Weights** (`AGPL-3.0`; exporting `.pt` to `.onnx` does **not** remove upstream obligations, and public network deployments trigger AGPL-3.0 Section 13 source-availability requirements).
+  - **Construction-PPE Dataset** (`CC BY 4.0`, Ultralytics).
+  - **25 Independent Wikimedia Commons Test Images** (image-specific `CC0` / `Public Domain` / `CC BY` / `CC BY-SA` licenses, excluded from Git).
+  - **ONNX Runtime** (`MIT`) and other runtime dependencies.
+- **Trained Weights**: Excluded from Git history (`*.pt`, `*.onnx`); reproduce via the Colab notebooks or verify local copies via `ml/scripts/acquire_models.py`.
