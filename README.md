@@ -37,10 +37,11 @@ An end-to-end, AI-assisted industrial safety monitoring prototype combining cust
 | **Database** | Neon PostgreSQL 16 (Free) | AWS `us-east-2`, SSL required, `PG_POOL_MAX=5` |
 
 ### Cloud-Specific Limitations (Measured)
-- **CPU Performance:** Render Free (`0.1 vCPU`) runs `v2_yolo11n_60ep` ONNX at **`992–1092 ms` server-side (`~0.9–1.0 FPS`)** — suitable for image detection and async low-stride video demos, vs `46.34 ms` mean sustained latency on local CPU.
+- **CPU Performance:** Render Free (`0.1 vCPU`) runs `v2_yolo11n_60ep` ONNX at **`947–1194 ms` server-side (`~0.8–1.1 FPS`)** — suitable for image detection and async low-stride video demos, vs `46.34 ms` mean sustained latency on local CPU.
 - **Cold Starts:** Render Free services spin down after **15 minutes** of inactivity (~1 min wake-up on the first request).
 - **Model Availability:** Only **`v2_yolo11n_60ep` (Balanced)** is baked into the slim `512 MB` cloud image; switching to unavailable `v1`/`v3` returns HTTP `404`. All 3 profiles remain available in the local Docker Compose deployment.
-- **Ephemeral Evidence Storage:** `/tmp/visionguard-evidence` clears on container restart or redeploy.
+- **Ephemeral Evidence Storage (Deferred):** `/tmp/visionguard-evidence` clears on container restart or redeploy. Persistent cloud object storage (e.g., Supabase Storage free tier) is deferred for this release.
+- **Independent External Evaluation (Deferred):** Manual human annotation review of the 25 Wikimedia Commons external test images (`data/external-test/`) is pending; reported metrics are from the original Construction-PPE validation split.
 
 ---
 
